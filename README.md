@@ -1,2 +1,32 @@
 # schedule
-Weekly Schedule Builder for any employee shifts
+
+Weekly Schedule Builder for any employee shifts.
+
+A single-file web app (`index.html`) for planning a Monday–Sunday shift schedule and sending each employee their hours.
+
+## Features
+
+- **Team**: add, rename or remove employees. Each person gets a colour and an initials badge.
+- **Week board**: add shifts to each day, pick the employee and start/end time from dropdowns (15-minute steps). Copy a day to the next day, clear a day, undo any change (Ctrl/⌘+Z).
+- **Warnings**: unassigned shifts, double-booked employees, zero-length shifts. Overnight shifts are marked "(next day)".
+- **Hours map**: week-at-a-glance chart of who works when, a staff-on-duty heat grid with the busiest hour, and hours per employee by day.
+- **Messages**: a ready-to-send message for each employee, with a Copy button and Copy all:
+
+  ```
+  Hi John,
+  Schedule from December 7 - December 13, 2026:
+  Monday - 10 AM - 4 PM
+  Tuesday - 12 PM - 6 PM
+
+  Total: 30 hrs
+  Days off: Wednesday, Saturday
+  ```
+
+  Greeting, dates, total hours and days off can each be switched on or off, and the closing line is editable.
+- **Phone-first layout**: bottom tab bar (Schedule, Hours map, Messages) on phones; two columns on desktop. Light and dark mode.
+
+## Use it
+
+Open `index.html` in any browser. No build step or server needed. The schedule is saved in the browser's local storage.
+
+To host it, enable GitHub Pages for this repository (Settings → Pages → Deploy from branch → `main` / root).
