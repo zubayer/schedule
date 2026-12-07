@@ -84,7 +84,7 @@ h1,.lt{font-size:34px;line-height:1.1;font-weight:700;letter-spacing:-.025em;mar
 .dash{color:var(--mute)}
 .hrs{font-size:13px;font-weight:700;color:var(--ink);white-space:nowrap;margin-left:6px;padding:5px 9px;border-radius:10px;background:color-mix(in srgb,var(--c) 18%,var(--card));border:1.5px solid color-mix(in srgb,var(--c) 55%,transparent);text-align:center;font-variant-numeric:tabular-nums;line-height:1.2}
 .del{grid-area:del}
-.qk{grid-area:qk;display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;padding:6px 0 2px 46px;-webkit-mask-image:linear-gradient(to right,#000 88%,transparent);mask-image:linear-gradient(to right,#000 88%,transparent)}
+.qk{grid-area:qk;display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;padding:6px 0 2px;margin-left:46px;-webkit-mask-image:linear-gradient(to right,#000 88%,transparent);mask-image:linear-gradient(to right,#000 88%,transparent)}
 .qk::-webkit-scrollbar{display:none}
 .qb{flex:none;height:32px;padding:0 11px;border-radius:9px;border:1px solid var(--sep);background:var(--card);font-size:13px;font-weight:500;white-space:nowrap;font-variant-numeric:tabular-nums}
 .qb:hover{border-color:var(--c)}
@@ -160,7 +160,7 @@ body[data-view=sched] #v-sched,body[data-view=map] #v-map,body[data-view=msgs] #
 @media(prefers-reduced-motion:reduce){.shift.new,.chip.new{animation:none}.sw,.sw::before,.toast{transition:none}}
 @media(max-width:420px){.navin{justify-content:flex-start}}
 @media(max-width:360px){.navin .ib{width:36px}#wkBtn{font-size:15px;padding:0 4px}#undo{font-size:15px}}
-@media(max-width:640px){.chip{height:36px;gap:5px;padding-left:3px}.chip .av{width:28px;height:28px;font-size:12.5px}.nm::after,.nm input{font-size:15px}.chip .xb{width:28px;height:34px}.chip .xb svg{width:11px;height:11px}.chips{gap:7px 5px}.team{padding:12px}.shift{grid-template-columns:30px minmax(0,1fr) 36px;grid-template-areas:"av who del" "tm tm tm" "qk qk qk";gap:0 8px;padding:2px 2px 8px 8px;margin-top:6px;border-radius:12px}.tm{padding-right:10px}.shift .av{width:30px;height:30px;font-size:13px}.emp{height:38px;font-size:16px}.del{width:36px;height:36px}.tm{padding-left:38px;gap:5px}.qk{padding-left:38px}.tsel{flex:1;min-width:0;height:34px;font-size:15px;border-radius:9px}}
+@media(max-width:640px){.chip{height:36px;gap:5px;padding-left:3px}.chip .av{width:28px;height:28px;font-size:12.5px}.nm::after,.nm input{font-size:15px}.chip .xb{width:28px;height:34px}.chip .xb svg{width:11px;height:11px}.chips{gap:7px 5px}.team{padding:12px}.shift{grid-template-columns:30px minmax(0,1fr) 36px;grid-template-areas:"av who del" "tm tm tm" "qk qk qk";gap:0 8px;padding:2px 2px 8px 8px;margin-top:6px;border-radius:12px}.tm{padding-right:10px}.shift .av{width:30px;height:30px;font-size:13px}.emp{height:38px;font-size:16px}.del{width:36px;height:36px}.tm{padding-left:38px;gap:5px}.qk{margin-left:38px;margin-right:10px}.tsel{flex:1;min-width:0;height:34px;font-size:15px;border-radius:9px}}
 @media(min-width:1000px){.tabbar{display:none}.main{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:32px;align-items:start;padding-bottom:40px}.side{position:sticky;top:60px;max-height:calc(100vh - 64px);overflow:auto;padding:0 4px 24px;overscroll-behavior:contain}.seg{display:flex}#v-sched{display:block}#v-map,#v-msgs{display:none}body[data-side=map] #v-map,body[data-side=msgs] #v-msgs{display:block}.toast{bottom:28px}}
 </style>
 </head>
@@ -286,7 +286,7 @@ function axisHTML([lo,hi],w,step){
  let out='';
  for(let h=Math.ceil(lo/60/step)*step;h<=hi/60;h+=step){
   const p=(h*60-lo)/(hi-lo)*100;
-  out+=`<span style="left:${p}%;transform:translateX(-${p<4?0:p>96?100:50}%)">${w<460?fmtS(h*60):fmt(h*60)}</span>`;
+  out+=`<span style="left:${p}%;transform:translateX(-50%)">${w<460?fmtS(h*60):fmt(h*60)}</span>`;
  }
  return out;
 }
