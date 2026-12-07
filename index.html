@@ -502,9 +502,10 @@ $('#emps').addEventListener('click',e=>{
  const b=e.target.closest('button.xb');if(!b)return;
  const id=b.closest('.chip').dataset.e,em=emp(id);
  commit();
+ const n=state.days.reduce((a,d)=>a+d.filter(s=>s.emp===id).length,0);
  state.emps=state.emps.filter(x=>x.id!==id);
- state.days.forEach(d=>d.forEach(s=>{if(s.emp===id)s.emp=''}));
- renderAll();toast(`Removed ${em?em.name:'employee'}. Undo to bring back.`);
+ state.days=state.days.map(d=>d.filter(s=>s.emp!==id));
+ renderAll();toast(`Removed ${em?em.name.split(/\s+/)[0]:'employee'}${n?` and ${n} ${n===1?'shift':'shifts'}`:''}. Tap Undo to restore.`);
 });
 $('#addEmp').addEventListener('submit',e=>{
  e.preventDefault();
