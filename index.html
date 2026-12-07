@@ -15,7 +15,7 @@
    COLOUR iOS grouped grey ground, white cards, system blue accent, one distinct colour per employee, red for destructive
    TYPE SF Pro on Apple devices, Inter elsewhere; 34 / 20 / 17 / 13
    LAYOUT phone: sticky week bar, one tab at a time (Schedule, Hours map, Messages). Desktop: schedule left, map or messages right */
-:root{color-scheme:light dark;--bg:light-dark(#f2f2f7,#000);--card:light-dark(#fff,#1c1c1e);--ink:light-dark(#111114,#f5f5f7);--mute:light-dark(#6e6e73,#98989d);--sep:light-dark(#e3e3e8,#38383a);--fill:light-dark(rgba(118,118,128,.12),rgba(118,118,128,.26));--acc:light-dark(#007aff,#0a84ff);--red:light-dark(#ff3b30,#ff453a);--bar:light-dark(rgba(246,246,250,.86),rgba(18,18,20,.86));--bubble:light-dark(#e9e9eb,#2c2c2e);--grid:light-dark(rgba(0,0,0,.07),rgba(255,255,255,.08))}
+:root{color-scheme:light dark;--bg:light-dark(#f2f2f7,#000);--card:light-dark(#fff,#1c1c1e);--ink:light-dark(#111114,#f5f5f7);--mute:light-dark(#6e6e73,#98989d);--sep:light-dark(#e3e3e8,#38383a);--fill:light-dark(rgba(118,118,128,.12),rgba(118,118,128,.26));--acc:light-dark(#007aff,#0a84ff);--red:light-dark(#ff3b30,#ff453a);--bar:light-dark(rgba(246,246,250,.86),rgba(18,18,20,.86));--bubble:light-dark(#e9e9eb,#2c2c2e);--grid:light-dark(rgba(0,0,0,.07),rgba(255,255,255,.08));--amb:light-dark(#c26a00,#ffb340)}
 :root[data-theme=light]{color-scheme:light}
 :root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
@@ -94,6 +94,11 @@ h1,.lt{font-size:34px;line-height:1.1;font-weight:700;letter-spacing:-.025em;mar
 .tbtn{color:var(--acc);font-size:16px;font-weight:500;height:44px;padding:0 4px;white-space:nowrap}
 .tbtn.red{color:var(--red)}
 .warn{color:var(--red);font-size:14px;margin:4px 0 6px}
+.ov{position:absolute;top:0;bottom:0;background:repeating-linear-gradient(135deg,color-mix(in srgb,var(--amb) 45%,transparent) 0 5px,color-mix(in srgb,var(--amb) 18%,transparent) 5px 10px);border-left:2px solid var(--amb);border-right:2px solid var(--amb);z-index:0}
+.trk b,.glane b{z-index:1}
+.ovl{display:flex;align-items:center;gap:6px;font-size:14px;font-weight:600;color:var(--amb);margin:2px 0 4px}
+.ovl::before{content:"";flex:none;width:14px;height:14px;border-radius:4px;background:repeating-linear-gradient(135deg,var(--amb) 0 3px,transparent 3px 6px);border:1.5px solid var(--amb)}
+.ovl:empty{display:none}
 .warn:empty{display:none}
 .list{overflow:hidden}
 .lrow{display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;min-height:50px;padding:6px 16px;text-align:left;font-size:17px;border-top:.5px solid var(--sep)}
@@ -246,7 +251,7 @@ const dur=s=>s.end===s.start?0:(s.end>s.start?s.end-s.start:s.end+1440-s.start);
 const hrs=m=>{const h=Math.round(m/60*100)/100;return `${h} ${h===1?'hr':'hrs'}`};
 const initials=n=>String(n).trim().split(/\s+/).map(w=>w[0]||'').slice(0,2).join('').toUpperCase()||'?';
 const TIMES=Array.from({length:96},(_,i)=>i*15);
-const PRESETS=[[540,1020],[600,900],[600,960],[600,1200],[720,1080],[720,1200],[780,1020],[840,1080],[960,1320]];
+const PRESETS=[[600,1200],[540,1020],[600,900],[600,960],[720,1080],[720,1200],[780,1020],[840,1080],[960,1320]];
 const qkHTML=s=>PRESETS.map(([a,b])=>`<button type="button" class="qb${s.start===a&&s.end===b?' on':''}" data-a="pre" data-p="${a}-${b}">${fmt(a)} – ${fmt(b)}</button>`).join('');
 let state=null,hist=[],justShift=null,justEmp=null,lastMapW=0;
 
@@ -272,7 +277,7 @@ function rangeLong(){const a=dayDate(0),b=dayDate(6),y=a.getFullYear()!==b.getFu
 function rangeNav(){const a=dayDate(0),b=dayDate(6);return a.getMonth()===b.getMonth()?`${MS(a)} ${a.getDate()} – ${b.getDate()}, ${b.getFullYear()}`:`${MS(a)} ${a.getDate()} – ${MS(b)} ${b.getDate()}, ${b.getFullYear()}`}
 
 function range(){
- let lo=360,hi=1320;
+ let lo=600,hi=1320;
  state.days.flat().forEach(s=>{if(!dur(s))return;lo=Math.min(lo,s.start);hi=Math.max(hi,Math.min(s.start+dur(s),1440))});
  return [Math.floor(lo/60)*60,Math.ceil(hi/60)*60];
 }
@@ -281,6 +286,23 @@ function pack(i){
  const lanes=[];
  items.forEach(it=>{let k=lanes.findIndex(end=>end<=it.a);if(k<0){k=lanes.length;lanes.push(0)}lanes[k]=it.b;it.lane=k});
  return {items,n:Math.max(1,lanes.length)};
+}
+function overlaps(i){
+ const sh=state.days[i].filter(s=>dur(s));if(sh.length<2)return [];
+ const t0=Math.min(...sh.map(s=>s.start)),t1=Math.max(...sh.map(s=>s.start+dur(s)));
+ const segs=[];let cur=null;
+ for(let t=t0;t<t1;t+=15){
+  const on=sh.filter(s=>s.start<=t&&t<s.start+dur(s));
+  if(on.length>1){const nm=on.map(s=>emp(s.emp)?emp(s.emp).name.split(/\s+/)[0]:'Unassigned'),key=on.map(s=>s.id).join();if(cur&&cur.b===t&&cur.key===key){cur.b=t+15}else{cur={a:t,b:t+15,names:new Set(nm),n:on.length,key};segs.push(cur)}}
+ }
+ return segs;
+}
+function ovHTML(i,lo,hi){const span=hi-lo;return overlaps(i).map(o=>{const a=Math.max(o.a,lo),b=Math.min(o.b,hi);return b>a?`<i class="ov" style="left:${(a-lo)/span*100}%;width:${(b-a)/span*100}%" title="Overlap ${fmt(o.a)} – ${fmt(o.b)}"></i>`:''}).join('')}
+function ovToast(i,s){
+ if(!dur(s))return;
+ const se=s.start+dur(s);
+ const o=state.days[i].filter(x=>x!==s&&dur(x)).map(x=>{const a=Math.max(x.start,s.start),b=Math.min(x.start+dur(x),se);return b>a?`${emp(x.emp)?emp(x.emp).name.split(/\s+/)[0]:'unassigned'} (${fmt(a)} – ${fmt(b)})`:''}).filter(Boolean);
+ if(o.length)toast(`Overlaps with ${o.join(', ')}`);
 }
 function axisHTML([lo,hi],w,step){
  let out='';
@@ -312,7 +334,7 @@ function dayHTML(i){
  const sh=state.days[i],d=dayDate(i);
  return `<article class="card day" data-d="${i}">
   <header class="dh"><div><h3>${DAYS[i]}</h3><span class="dd">${MON(d)} ${d.getDate()}</span></div><span class="ds" id="ds${i}"></span></header>
-  <div class="trk" id="tr${i}" aria-hidden="true"></div><div class="tks" id="tk${i}" aria-hidden="true"></div>
+  <div class="trk" id="tr${i}" aria-hidden="true"></div><div class="tks" id="tk${i}" aria-hidden="true"></div><p class="ovl" id="o${i}"></p>
   <div class="shifts">${sh.map(shiftHTML).join('')}</div>
   <div class="dact"><button class="tbtn" data-a="add">+ Add shift</button>${i<6&&sh.length?`<button class="tbtn" data-a="dup">Copy to ${DAYS[i+1]}</button>`:''}${sh.length?'<button class="tbtn red" data-a="clr">Clear day</button>':''}</div>
   <p class="warn" id="w${i}"></p></article>`;
@@ -325,10 +347,10 @@ function dayMeta(i,R){
  const {items,n}=pack(i),tr=$('#tr'+i);
  tr.style.height=n*24+6+'px';
  tr.style.backgroundSize=`${100/(span/60)}% 100%`;
- tr.innerHTML=items.length?items.map(it=>{
+ tr.innerHTML=ovHTML(i,lo,hi)+(items.length?items.map(it=>{
   const a=Math.max(it.a,lo),b=Math.min(it.b,hi),e=emp(it.s.emp);
   return b>a?`<b style="left:${(a-lo)/span*100}%;width:calc(${(b-a)/span*100}% - 2px);top:${it.lane*24+4}px;--c:${esc(colorOf(it.s.emp))}" title="${esc(e?e.name:'Unassigned')} ${fmt(it.a)} – ${fmt(it.b)}">${esc(e?e.name.split(/\s+/)[0]:'?')}</b>`:'';
- }).join(''):'<span class="none">No one scheduled</span>';
+ }).join(''):'<span class="none">No one scheduled</span>');
  $('#tk'+i).innerHTML=axisHTML(R,tr.clientWidth||600,span/60>14?3:2);
  const w=[];
  const un=sh.filter(s=>!emp(s.emp)).length;
@@ -339,6 +361,7 @@ function dayMeta(i,R){
   for(let k=1;k<iv.length;k++)if(iv[k][0]<iv[k-1][1]){w.push(`${e.name} is double-booked.`);break}
  });
  $('#w'+i).textContent=w.join(' ');
+ $('#o'+i).textContent=overlaps(i).map(o=>`${fmt(o.a)} – ${fmt(o.b)}: ${[...o.names].join(', ')}${o.n>2?` (${o.n} on)`:''}`).join(' · ');
 }
 
 function refreshMeta(){
@@ -413,7 +436,7 @@ function renderMap(force){
    const t=px>=128?` <em>${fmtS(it.a)}–${fmtS(it.b)}</em>`:'';
    return `<b style="left:${(a-lo)/span*100}%;width:calc(${(b-a)/span*100}% - 2px);top:${it.lane*28+3}px;--c:${esc(colorOf(it.s.emp))}" title="${esc(e?e.name:'Unassigned')} ${fmt(it.a)} – ${fmt(it.b)}">${esc(nm)}${t}</b>`;
   }).join('');
-  return `<div class="grow" style="${cols}"><div class="gday">${d}<small>${dayTot[i]?hrs(dayTot[i]):'Off'}</small></div><div class="glane" style="height:${n*28+6}px;background-size:${100/nH}% 100%">${bars||'<span class="none">No one scheduled</span>'}</div></div>`;
+  return `<div class="grow" style="${cols}"><div class="gday">${d}<small>${dayTot[i]?hrs(dayTot[i]):'Off'}</small></div><div class="glane" style="height:${n*28+6}px;background-size:${100/nH}% 100%">${ovHTML(i,lo,hi)}${bars||'<span class="none">No one scheduled</span>'}</div></div>`;
  }).join('');
  const hours=Array.from({length:nH},(_,k)=>lo+k*60);
  const cnt=state.days.map(d=>hours.map(h=>d.filter(s=>dur(s)&&Math.min(s.start+dur(s),h+60)-Math.max(s.start,h)>0).length));
@@ -460,7 +483,7 @@ $('#days').addEventListener('change',e=>{
  row.querySelector('.hrs').textContent=hrs(dur(s));
  row.querySelectorAll('.qb').forEach(q=>q.classList.toggle('on',q.dataset.p===`${s.start}-${s.end}`));
  if(k==='emp'&&em){row.classList.remove('new');void row.offsetWidth;row.classList.add('new')}
- refresh();
+ refresh();ovToast(i,s);
 });
 
 $('#days').addEventListener('click',e=>{
@@ -474,7 +497,7 @@ $('#days').addEventListener('click',e=>{
   row.querySelector('[data-k=start]').value=st;row.querySelector('[data-k=end]').value=en;
   row.querySelector('.hrs').textContent=hrs(dur(s));
   row.querySelectorAll('.qb').forEach(q=>q.classList.toggle('on',q===b));
-  refresh();return;
+  refresh();ovToast(i,s);return;
  }
  commit();
  let focusId=null;
