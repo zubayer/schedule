@@ -47,12 +47,15 @@ h1,.lt{font-size:34px;line-height:1.1;font-weight:700;letter-spacing:-.025em;mar
 .btn:hover{filter:brightness(1.08)}
 .btn.sm{height:36px;padding:0 16px;font-size:15px;border-radius:18px}
 .team{padding:14px}
-.chips{display:flex;flex-wrap:wrap;gap:8px}
-.chip{display:flex;align-items:center;gap:8px;height:48px;padding:0 4px 0 6px;border-radius:24px;background:color-mix(in srgb,var(--c) 12%,var(--card));border:1.5px solid color-mix(in srgb,var(--c) 35%,transparent)}
-.chip input{border:0;background:transparent;font-weight:600;font-size:16px;width:8.5em;padding:0;outline-offset:4px}
+.chips{display:flex;flex-wrap:wrap;gap:8px 6px}
+.chip{display:inline-flex;align-items:center;gap:5px;height:40px;padding:0 0 0 4px;border-radius:20px;background:color-mix(in srgb,var(--c) 12%,var(--card));border:1.5px solid color-mix(in srgb,var(--c) 35%,transparent)}
+.nm{display:inline-grid;max-width:11em}
+.nm::after{content:attr(data-v);visibility:hidden;white-space:pre;grid-area:1/1;font-weight:600;font-size:16px;overflow:hidden;padding-right:2px}
+.nm input{grid-area:1/1;width:100%;min-width:2em;border:0;background:transparent;font-weight:600;font-size:16px;padding:0;outline-offset:4px;text-overflow:ellipsis}
 .chip.new{animation:pop .9s ease}
 .av{width:36px;height:36px;border-radius:50%;background:var(--c);color:#fff;font-size:14px;font-weight:700;display:grid;place-items:center;flex:none;letter-spacing:.02em}
-.chip .av{width:34px;height:34px;font-size:13px}
+.chip .av{width:30px;height:30px;font-size:13px}
+.chip .xb{width:32px;height:36px;border-radius:0 20px 20px 0}
 .xb{width:40px;height:40px;border-radius:20px;display:grid;place-items:center;color:var(--mute)}
 .xb:hover{background:var(--fill);color:var(--red)}
 .addrow{display:flex;gap:8px;margin-top:12px}
@@ -150,7 +153,8 @@ body[data-view=sched] #v-sched,body[data-view=map] #v-map,body[data-view=msgs] #
 @keyframes pop{0%{box-shadow:0 0 0 0 color-mix(in srgb,var(--c) 60%,transparent);transform:scale(.97)}40%{box-shadow:0 0 0 6px color-mix(in srgb,var(--c) 30%,transparent);transform:scale(1.01)}100%{box-shadow:0 0 0 0 transparent;transform:none}}
 @media(prefers-reduced-motion:reduce){.shift.new,.chip.new{animation:none}.sw,.sw::before,.toast{transition:none}}
 @media(max-width:420px){.navin{justify-content:flex-start}}
-@media(max-width:640px){.shift{grid-template-columns:30px minmax(0,1fr) 36px;grid-template-areas:"av who del" "tm tm tm";gap:0 8px;padding:2px 2px 8px 8px;margin-top:6px;border-radius:12px}.shift .av{width:30px;height:30px;font-size:13px}.emp{height:38px;font-size:16px}.del{width:36px;height:36px}.tm{padding-left:38px;gap:5px}.tsel{flex:1;min-width:0;height:34px;font-size:15px;border-radius:9px}.chip input{width:7em}}
+@media(max-width:360px){.navin .ib{width:36px}#wkBtn{font-size:15px;padding:0 4px}#undo{font-size:15px}}
+@media(max-width:640px){.chip{height:36px;gap:5px;padding-left:3px}.chip .av{width:28px;height:28px;font-size:12.5px}.nm::after,.nm input{font-size:15px}.chip .xb{width:28px;height:34px}.chip .xb svg{width:11px;height:11px}.chips{gap:7px 5px}.team{padding:12px}.shift{grid-template-columns:30px minmax(0,1fr) 36px;grid-template-areas:"av who del" "tm tm tm";gap:0 8px;padding:2px 2px 8px 8px;margin-top:6px;border-radius:12px}.shift .av{width:30px;height:30px;font-size:13px}.emp{height:38px;font-size:16px}.del{width:36px;height:36px}.tm{padding-left:38px;gap:5px}.tsel{flex:1;min-width:0;height:34px;font-size:15px;border-radius:9px}}
 @media(min-width:1000px){.tabbar{display:none}.main{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:32px;align-items:start;padding-bottom:40px}.side{position:sticky;top:60px;max-height:calc(100vh - 64px);overflow:auto;padding:0 4px 24px;overscroll-behavior:contain}.seg{display:flex}#v-sched{display:block}#v-map,#v-msgs{display:none}body[data-side=map] #v-map,body[data-side=msgs] #v-msgs{display:block}.toast{bottom:28px}}
 </style>
 </head>
@@ -282,7 +286,7 @@ function axisHTML([lo,hi],w,step){
 function renderWeek(){$('#wkLabel').textContent=rangeNav();$('#wkDate').value=state.week;$('#msub').textContent=`Schedule from ${rangeLong()}`}
 
 function renderEmps(){
- $('#emps').innerHTML=state.emps.length?state.emps.map(e=>`<span class="chip${e.id===justEmp?' new':''}" data-e="${esc(e.id)}" style="--c:${esc(e.color)}"><span class="av">${esc(initials(e.name))}</span><input id="n-${esc(e.id)}" value="${esc(e.name)}" aria-label="Employee name" autocomplete="off"><button class="xb" aria-label="Remove ${esc(e.name)}"><svg width="14" height="14" viewBox="0 0 14 14"><path d="M2 2l10 10M12 2 2 12" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button></span>`).join(''):'<span class="sub">No employees yet. Add the first one below.</span>';
+ $('#emps').innerHTML=state.emps.length?state.emps.map(e=>`<span class="chip${e.id===justEmp?' new':''}" data-e="${esc(e.id)}" style="--c:${esc(e.color)}"><span class="av">${esc(initials(e.name))}</span><span class="nm" data-v="${esc(e.name)}"><input id="n-${esc(e.id)}" size="1" value="${esc(e.name)}" aria-label="Employee name" autocomplete="off"></span><button class="xb" aria-label="Remove ${esc(e.name)}"><svg width="14" height="14" viewBox="0 0 14 14"><path d="M2 2l10 10M12 2 2 12" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button></span>`).join(''):'<span class="sub">No employees yet. Add the first one below.</span>';
  justEmp=null;
 }
 
@@ -473,6 +477,7 @@ $('#emps').addEventListener('change',e=>{
  if(!v){e.target.value=em.name;return}
  commit();em.name=v;c.querySelector('.av').textContent=initials(v);renderDays();renderCards();renderMap(true);save();
 });
+$('#emps').addEventListener('input',e=>{const n=e.target.closest('.nm');if(n)n.dataset.v=e.target.value});
 $('#emps').addEventListener('click',e=>{
  const b=e.target.closest('button.xb');if(!b)return;
  const id=b.closest('.chip').dataset.e,em=emp(id);
