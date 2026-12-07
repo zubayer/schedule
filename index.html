@@ -71,7 +71,7 @@ h1,.lt{font-size:34px;line-height:1.1;font-weight:700;letter-spacing:-.025em;mar
 .tks span{position:absolute;top:3px;white-space:nowrap}
 .trk .none{position:absolute;inset:0;display:grid;place-items:center;font-size:13px;color:var(--mute)}
 .shifts{margin-top:6px}
-.shift{display:grid;grid-template-columns:36px minmax(0,1fr) auto 40px;grid-template-areas:"av who tm del";align-items:center;gap:6px 10px;padding:5px 6px 5px 10px;margin-top:7px;border-radius:13px;background:color-mix(in srgb,var(--c) 9%,var(--card));border:1.5px solid color-mix(in srgb,var(--c) 30%,transparent)}
+.shift{display:grid;grid-template-columns:36px minmax(0,1fr) auto 40px;grid-template-areas:"av who tm del" "qk qk qk qk";align-items:center;gap:6px 10px;padding:5px 6px 5px 10px;margin-top:7px;border-radius:13px;background:color-mix(in srgb,var(--c) 9%,var(--card));border:1.5px solid color-mix(in srgb,var(--c) 30%,transparent)}
 .shift .av{grid-area:av}
 .shift.unas{--c:#8e8e93;border-style:dashed;background:var(--card)}
 .shift.new{animation:pop 1s ease}
@@ -84,6 +84,12 @@ h1,.lt{font-size:34px;line-height:1.1;font-weight:700;letter-spacing:-.025em;mar
 .dash{color:var(--mute)}
 .hrs{font-size:13px;font-weight:600;color:var(--mute);white-space:nowrap;margin-left:4px;min-width:3.6em;text-align:right}
 .del{grid-area:del}
+.qk{grid-area:qk;display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;padding:6px 0 2px 46px;-webkit-mask-image:linear-gradient(to right,#000 88%,transparent);mask-image:linear-gradient(to right,#000 88%,transparent)}
+.qk::-webkit-scrollbar{display:none}
+.qb{flex:none;height:32px;padding:0 11px;border-radius:9px;border:1px solid var(--sep);background:var(--card);font-size:13px;font-weight:500;white-space:nowrap;font-variant-numeric:tabular-nums}
+.qb:hover{border-color:var(--c)}
+.qb.on{background:var(--c);border-color:var(--c);color:#fff;font-weight:600}
+.qb:last-child{margin-right:24px}
 .dact{display:flex;flex-wrap:wrap;gap:2px 14px;margin-top:8px}
 .tbtn{color:var(--acc);font-size:16px;font-weight:500;height:44px;padding:0 4px;white-space:nowrap}
 .tbtn.red{color:var(--red)}
@@ -154,7 +160,7 @@ body[data-view=sched] #v-sched,body[data-view=map] #v-map,body[data-view=msgs] #
 @media(prefers-reduced-motion:reduce){.shift.new,.chip.new{animation:none}.sw,.sw::before,.toast{transition:none}}
 @media(max-width:420px){.navin{justify-content:flex-start}}
 @media(max-width:360px){.navin .ib{width:36px}#wkBtn{font-size:15px;padding:0 4px}#undo{font-size:15px}}
-@media(max-width:640px){.chip{height:36px;gap:5px;padding-left:3px}.chip .av{width:28px;height:28px;font-size:12.5px}.nm::after,.nm input{font-size:15px}.chip .xb{width:28px;height:34px}.chip .xb svg{width:11px;height:11px}.chips{gap:7px 5px}.team{padding:12px}.shift{grid-template-columns:30px minmax(0,1fr) 36px;grid-template-areas:"av who del" "tm tm tm";gap:0 8px;padding:2px 2px 8px 8px;margin-top:6px;border-radius:12px}.shift .av{width:30px;height:30px;font-size:13px}.emp{height:38px;font-size:16px}.del{width:36px;height:36px}.tm{padding-left:38px;gap:5px}.tsel{flex:1;min-width:0;height:34px;font-size:15px;border-radius:9px}}
+@media(max-width:640px){.chip{height:36px;gap:5px;padding-left:3px}.chip .av{width:28px;height:28px;font-size:12.5px}.nm::after,.nm input{font-size:15px}.chip .xb{width:28px;height:34px}.chip .xb svg{width:11px;height:11px}.chips{gap:7px 5px}.team{padding:12px}.shift{grid-template-columns:30px minmax(0,1fr) 36px;grid-template-areas:"av who del" "tm tm tm" "qk qk qk";gap:0 8px;padding:2px 2px 8px 8px;margin-top:6px;border-radius:12px}.shift .av{width:30px;height:30px;font-size:13px}.emp{height:38px;font-size:16px}.del{width:36px;height:36px}.tm{padding-left:38px;gap:5px}.qk{padding-left:38px}.tsel{flex:1;min-width:0;height:34px;font-size:15px;border-radius:9px}}
 @media(min-width:1000px){.tabbar{display:none}.main{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:32px;align-items:start;padding-bottom:40px}.side{position:sticky;top:60px;max-height:calc(100vh - 64px);overflow:auto;padding:0 4px 24px;overscroll-behavior:contain}.seg{display:flex}#v-sched{display:block}#v-map,#v-msgs{display:none}body[data-side=map] #v-map,body[data-side=msgs] #v-msgs{display:block}.toast{bottom:28px}}
 </style>
 </head>
@@ -240,6 +246,8 @@ const dur=s=>s.end===s.start?0:(s.end>s.start?s.end-s.start:s.end+1440-s.start);
 const hrs=m=>{const h=Math.round(m/60*100)/100;return `${h} ${h===1?'hr':'hrs'}`};
 const initials=n=>String(n).trim().split(/\s+/).map(w=>w[0]||'').slice(0,2).join('').toUpperCase()||'?';
 const TIMES=Array.from({length:96},(_,i)=>i*15);
+const PRESETS=[[540,1020],[600,900],[600,960],[600,1200],[720,1080],[720,1200],[780,1020],[840,1080],[960,1320]];
+const qkHTML=s=>PRESETS.map(([a,b])=>`<button type="button" class="qb${s.start===a&&s.end===b?' on':''}" data-a="pre" data-p="${a}-${b}">${fmt(a)} – ${fmt(b)}</button>`).join('');
 let state=null,hist=[],justShift=null,justEmp=null,lastMapW=0;
 
 function sample(){
@@ -296,6 +304,7 @@ function shiftHTML(s){
   <span class="av">${e?esc(initials(e.name)):'?'}</span>
   <div class="who"><select class="emp" id="${id}-e" data-k="emp" aria-label="Employee">${eOpts(s.emp)}</select></div>
   <div class="tm"><select class="tsel" id="${id}-a" data-k="start" aria-label="Start time">${tOpts(s.start)}</select><span class="dash">–</span><select class="tsel" id="${id}-b" data-k="end" aria-label="End time">${tOpts(s.end)}</select><span class="hrs">${hrs(dur(s))}</span></div>
+  <div class="qk" aria-label="Quick hours">${qkHTML(s)}</div>
   <button class="xb del" data-a="rm" aria-label="Remove shift"><svg width="14" height="14" viewBox="0 0 14 14"><path d="M2 2l10 10M12 2 2 12" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button></div>`;
 }
 
@@ -449,6 +458,7 @@ $('#days').addEventListener('change',e=>{
  row.classList.toggle('unas',!em);
  row.querySelector('.av').textContent=em?initials(em.name):'?';
  row.querySelector('.hrs').textContent=hrs(dur(s));
+ row.querySelectorAll('.qb').forEach(q=>q.classList.toggle('on',q.dataset.p===`${s.start}-${s.end}`));
  if(k==='emp'&&em){row.classList.remove('new');void row.offsetWidth;row.classList.add('new')}
  refresh();
 });
@@ -456,6 +466,16 @@ $('#days').addEventListener('change',e=>{
 $('#days').addEventListener('click',e=>{
  const b=e.target.closest('button[data-a]');if(!b)return;
  const i=+b.closest('.day').dataset.d,a=b.dataset.a;
+ if(a==='pre'){
+  const row=b.closest('.shift'),s=state.days[i].find(x=>x.id===row.dataset.s);if(!s)return;
+  const [st,en]=b.dataset.p.split('-').map(Number);
+  if(s.start===st&&s.end===en)return;
+  commit();s.start=st;s.end=en;
+  row.querySelector('[data-k=start]').value=st;row.querySelector('[data-k=end]').value=en;
+  row.querySelector('.hrs').textContent=hrs(dur(s));
+  row.querySelectorAll('.qb').forEach(q=>q.classList.toggle('on',q===b));
+  refresh();return;
+ }
  commit();
  let focusId=null;
  if(a==='rm'){const id=b.closest('.shift').dataset.s;state.days[i]=state.days[i].filter(s=>s.id!==id)}
