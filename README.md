@@ -22,7 +22,8 @@ A single-file web app (`index.html`) for planning a Monday–Sunday shift schedu
   Days off: Wednesday, Saturday
   ```
 
-  Greeting, dates, total hours and days off can each be switched on or off, and the closing line is editable.
+  Greeting, dates, total hours, days off and a private schedule link can each be switched on or off, and the closing line is editable.
+- **Private schedule link per employee** (cloud): each message can end with a secret, unguessable link where that person sees only their own finalized weeks as a Monday–Sunday grid. Links can be replaced anytime with **New link**.
 - **Phone-first layout**: bottom tab bar (Schedule, Hours map, Messages, History) on phones; two columns on desktop. Light and dark mode.
 - **Cloud save and history (optional, Supabase)**: sign in to autosave each week to a PostgreSQL database, finalize weeks into locked versions, make revisions, compare and restore versions, and browse History (week list, month calendar, per-employee hours, CSV export). Works offline and signed-out from the browser as before. Setup and a beginner-friendly explanation are in [docs/DATABASE.md](docs/DATABASE.md), and a hands-on, 12-part course for building it yourself is in [docs/TUTORIAL.md](docs/TUTORIAL.md); the database is defined in [supabase/migrations](supabase/migrations).
 

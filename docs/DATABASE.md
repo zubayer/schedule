@@ -11,7 +11,7 @@ The whole database lives in one file: [`supabase/migrations/20261208000000_init.
 ## 1. Set it up (about 15 minutes, free plan)
 
 1. **Create the project.** At [supabase.com](https://supabase.com), create a project named `scheduledwork` in a US region. Keep the database password somewhere safe.
-2. **Create the tables.** In the project, go to **SQL Editor → New query**, paste each file in [`supabase/migrations`](../supabase/migrations) **in order** (1 → 2 → 3) and click **Run** after each. You should see "Success. No rows returned". File 3 matters on newer projects: without it, signed-in users get "permission denied".
+2. **Create the tables.** In the project, go to **SQL Editor → New query**, paste each file in [`supabase/migrations`](../supabase/migrations) **in order** (1 → 2 → 3 → 4) and click **Run** after each. You should see "Success. No rows returned". File 3 matters on newer projects: without it, signed-in users get "permission denied". File 4 adds the private schedule links for employees.
 3. **Point sign-in emails back to your sites.** Under **Authentication → URL Configuration**:
    - set **Site URL** to `https://scheduledwork.netlify.app`;
    - under **Redirect URLs**, add `https://scheduledwork.netlify.app/**` and `https://zubayer.github.io/schedule/**`.
@@ -287,6 +287,7 @@ The SQL Editor runs as the database owner, so it sees every row. The app always 
 | Confirmation email link opens the wrong site | redirect URLs aren't set | step 3 of setup |
 | Project paused | no activity for a week | open the Supabase dashboard and restore it |
 | "permission denied for table …" | migration 3 wasn't run | run `20261208020000_grant_api_access.sql` |
+| Messages have no "See your schedule" link | migration 4 wasn't run, or you're signed out | run `20261208030000_share_links.sql`, then sign in |
 
 ## How this was tested
 
@@ -294,3 +295,13 @@ The migration was run on PostgreSQL 16 with a small stand-in for Supabase's `aut
 
 - **SQL tests:** guests blocked; drafts saved without duplicates; stale saves rejected; non-Mondays and bad day numbers refused; finalized versions can't be edited or deleted even directly; revisions copy; re-finalizing archives the old version; restore and discard work; the hours view counts finalized weeks only; removed employees stay in history; the audit log can't be edited; other accounts see nothing; a linked staff login sees only their own finalized shift.
 - **App tests:** the real app was driven in a phone-size browser against that database. It covered sign-in, migration, autosave, finalize and lock, revision, history, compare, restore, calendar, people, conflict detection, discard, week browsing, removing an employee, and sign-out. All 37 checks passed.
+
+
+## Private schedule links (migration 4)
+
+Each employee gets one permanent link like `https://scheduledwork.netlify.app/?s=3f9c1e0a…` (32 random hex characters, 122 random bits, so it can't be guessed). It is added to the end of their message in the Messages tab.
+
+- **What the link shows:** only that person's *finalized* weeks, from last week to five weeks ahead. Drafts, revisions in progress, other people and empty weeks are never shown.
+- **How it's protected:** guests have no access to any table. They can call one function, `get_shared_schedule(code)`, which returns nothing unless the code matches a link that is still on. Supabase's Security Advisor lists this function as "callable without signing in"; that is intended.
+- **If a link leaks:** tap **New link** under that person's message. The old link stops working at once; send them the new one.
+- **Table:** `share_links (employee_id, token, created_at, revoked_at)`. Admins can read their own links; links are created and turned off only by `ensure_share_links()` and `reset_share_link(client_id)`.
