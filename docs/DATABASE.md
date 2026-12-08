@@ -9,7 +9,7 @@ The whole database lives in one file: [`supabase/migrations/20261208000000_init.
 ## 1. Set it up (about 15 minutes, free plan)
 
 1. **Create the project.** At [supabase.com](https://supabase.com), create a project named `scheduledwork` in a US region. Keep the database password somewhere safe.
-2. **Create the tables.** In the project, go to **SQL Editor → New query**, paste the whole migration file and click **Run**. You should see "Success. No rows returned".
+2. **Create the tables.** In the project, go to **SQL Editor → New query**, paste each file in [`supabase/migrations`](../supabase/migrations) **in order** (1 → 2 → 3) and click **Run** after each. You should see "Success. No rows returned". File 3 matters on newer projects: without it, signed-in users get "permission denied".
 3. **Point sign-in emails back to your sites.** Under **Authentication → URL Configuration**:
    - set **Site URL** to `https://scheduledwork.netlify.app`;
    - under **Redirect URLs**, add `https://scheduledwork.netlify.app/**` and `https://zubayer.github.io/schedule/**`.
@@ -284,6 +284,7 @@ The SQL Editor runs as the database owner, so it sees every row. The app always 
 | **Offline · saved here** | no connection | nothing to do; it retries automatically |
 | Confirmation email link opens the wrong site | redirect URLs aren't set | step 3 of setup |
 | Project paused | no activity for a week | open the Supabase dashboard and restore it |
+| "permission denied for table …" | migration 3 wasn't run | run `20261208020000_grant_api_access.sql` |
 
 ## How this was tested
 
