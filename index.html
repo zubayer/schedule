@@ -362,7 +362,7 @@ function sample(){
 }
 const valid=s=>!!(s&&typeof s.week==='string'&&Array.isArray(s.emps)&&Array.isArray(s.days)&&s.days.length===7&&s.days.every(Array.isArray)&&s.opts);
 function migrate(s){if(!(s.opts.v>=2)){s.opts.v=2;s.opts.dates=false;s.emps.forEach((e,i)=>e.color=COLORS[i%COLORS.length])}return s}
-function save(){try{localStorage.setItem(KEY,JSON.stringify(state))}catch(e){}if(dirty)scheduleSave()}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(state));if(ready()&&dirty&&!isLocked())localStorage.setItem(KEY+'-pending',JSON.stringify({week:state.week,expected:wk.open?.updated_at||null}))}catch(e){}if(dirty)scheduleSave()}
 function load(){try{const s=JSON.parse(localStorage.getItem(KEY));if(valid(s))return migrate(s)}catch(e){}return null}
 function commit(){hist.push(JSON.stringify(state));if(hist.length>60)hist.shift();$('#undo').disabled=false;dirty=true}
 const emp=id=>state.emps.find(e=>e.id===id);
@@ -644,7 +644,10 @@ $('#addEmp').addEventListener('submit',e=>{
 
 const setWeek=async d=>{
  const ws=iso(monday(d));if(ws===state.week)return;
- if(ready()){if(dirty)await uploadNow();state.week=ws;wk={open:null,fin:null,versions:[]};hist=[];renderAll();await loadWeek();return}
+ if(ready()){
+  if(dirty)await uploadNow();
+  if(dirty||conflict){toast('This week has changes that haven’t synced yet. Stay here until it shows Saved.');renderWeek();return}
+  state.week=ws;wk={open:null,fin:null,versions:[]};hist=[];renderAll();await loadWeek();return}
  commit();state.week=ws;renderAll();
 };
 $('#wkDate').addEventListener('change',e=>{if(e.target.value)setWeek(parse(e.target.value))});
@@ -662,7 +665,7 @@ $('#cards').addEventListener('click',e=>{
 });
 $('#copyAll').addEventListener('click',()=>copy(state.emps.map(e=>(state.opts.greet?'':e.name+'\n')+msg(e)).join('\n\n----------\n\n'),'all messages',null));
 
-const undo=()=>{if(!hist.length||isLocked())return;state=JSON.parse(hist.pop());renderAll();$('#undo').disabled=!hist.length;toast('Undone')};
+const undo=()=>{if(!hist.length||isLocked())return;state=JSON.parse(hist.pop());dirty=true;renderAll();$('#undo').disabled=!hist.length;toast('Undone')};
 $('#undo').addEventListener('click',undo);
 document.addEventListener('keydown',e=>{
  if((e.ctrlKey||e.metaKey)&&!e.shiftKey&&e.key.toLowerCase()==='z'&&!/INPUT|TEXTAREA/.test(document.activeElement?.tagName||'')){e.preventDefault();undo()}
@@ -755,12 +758,20 @@ async function afterSignIn(){
  const [e,w]=await Promise.all([sb.from('employees').select('id',{count:'exact',head:true}),sb.from('weeks').select('id',{count:'exact',head:true})]);
  if(e.error||w.error){setSync('err',friendly(e.error||w.error));return}
  if(!e.count&&!w.count&&(state.emps.length||state.days.some(d=>d.length))){renderAll();openAcct('migrate');setSync('warn','Not uploaded yet');return}
+ // Edits made offline (and not yet uploaded) are sent first, so the older cloud copy can't replace them.
+ let pend=null;try{pend=JSON.parse(localStorage.getItem(KEY+'-pending'))}catch(err){}
+ if(pend&&pend.week===state.week){
+  wk={open:pend.expected?{updated_at:pend.expected}:null,fin:null,versions:[]};
+  dirty=true;await uploadNow();
+  if(dirty||conflict){renderAll();return}
+  toast('Uploaded changes made while offline');
+ }
  await refreshFromCloud(true);
 }
 
 // Pull employees + the current week from the cloud into the planner.
 async function refreshFromCloud(first){
- try{localStorage.setItem(KEY+'-backup',JSON.stringify(state))}catch(e){}
+ if(first)try{localStorage.setItem(KEY+'-backup',JSON.stringify(state))}catch(e){}
  const {data,error}=await sb.from('employees').select('id,client_id,name,color,active').order('created_at');
  if(error){netOrErr(error);return}
  empUuid=new Map(data.map(e=>[e.id,e.client_id]));
@@ -778,6 +789,12 @@ async function loadWeek(){
  if(ws!==state.week)return;
  if(error){netOrErr(error);return}
  const vs=data?.schedule_versions||[];
+ // A week may mention employees created since the last refresh; learn their ids first.
+ if(vs.some(v=>(v.shifts||[]).some(s=>s.employee_id&&!empUuid.has(s.employee_id)))){
+  const r=await sb.from('employees').select('id,client_id');
+  if(!r.error)r.data.forEach(e=>empUuid.set(e.id,e.client_id));
+  if(ws!==state.week)return;
+ }
  wk={open:vs.find(v=>v.status==='draft'||v.status==='revised')||null,fin:vs.find(v=>v.status==='finalized')||null,versions:vs};
  const v=wk.open||wk.fin;
  if(v){
@@ -818,6 +835,7 @@ async function uploadNow(){
    const isNew=!wk.open||wk.open.id!==data.id;
    wk.open=data;if(isNew){wk.versions=[...wk.versions.filter(v=>v.id!==data.id),data]}
    lastSync=new Date();setSync('ok',`Saved ${fmtTime(lastSync)}`);H=null;
+   if(!dirty&&!againAfter)try{localStorage.removeItem(KEY+'-pending')}catch(e){}
    if(isNew)renderCloud();else renderWkbar();
   }
   if(againAfter||dirty){againAfter=false;scheduleSave()}
