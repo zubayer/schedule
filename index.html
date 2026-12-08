@@ -2,6 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
+<meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#f2f2f7">
 <title>Weekly Shift Schedule</title>
@@ -257,6 +258,17 @@ body.cloud #sample{display:none}
 .legend li{line-height:1.4;color:var(--mute)}
 .legend li .stc{margin-right:6px}
 .legend li b{color:var(--ink)}
+.plink{display:flex;flex-wrap:wrap;align-items:center;gap:0 12px;margin-top:8px;font-size:13px;color:var(--mute)}
+.plink .tbtn{font-size:15px;height:36px}
+.plink span{flex-basis:100%;padding-top:4px}
+body[data-mode=share]>*:not(#share):not(script){display:none!important}
+#share{max-width:720px;margin:0 auto;padding:calc(24px + env(safe-area-inset-top)) 16px calc(40px + env(safe-area-inset-bottom))}
+#share .hello{display:flex;align-items:center;gap:14px;margin-bottom:18px}
+#share .hello .av{width:52px;height:52px;font-size:20px}
+#share h1{font-size:30px;font-weight:800;letter-spacing:-.02em;margin:0}
+#share .wkcard{background:var(--card);border-radius:16px;padding:16px;margin-bottom:16px}
+#share .wkcard .pwk{border:0;padding:0}
+#share .foot{font-size:13px;color:var(--mute);text-align:center;margin-top:20px;line-height:1.5}
 .vrow>span:not(.stc){font-size:14px;color:var(--mute)}
 .vrow.on{background:color-mix(in srgb,var(--acc) 10%,transparent)}
 .hact{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}
@@ -347,6 +359,7 @@ body.cloud #sample{display:none}
     <label class="lrow" for="o-dates">Date next to each day<input type="checkbox" role="switch" class="sw" id="o-dates"></label>
     <label class="lrow" for="o-total">Total hours<input type="checkbox" role="switch" class="sw" id="o-total"></label>
     <label class="lrow" for="o-off">Days off<input type="checkbox" role="switch" class="sw" id="o-off"></label>
+    <label class="lrow" for="o-link">Link to their schedule<input type="checkbox" role="switch" class="sw" id="o-link"></label>
     <label class="lrow col" for="o-note">Closing line<input id="o-note" autocomplete="off" placeholder="Optional"></label>
    </div>
    <h3 class="gh">Ready to send</h3>
@@ -543,12 +556,15 @@ function msg(e){
   if(ex.length)out.push('',...ex);
  }
  if((o.note||'').trim())out.push('',o.note.trim());
+ const tok=o.link!==false&&shareLinks.get(e.id);
+ if(tok)out.push('',`See your schedule anytime: ${shareURL(tok)}`);
  return out.join('\n');
 }
 
 function renderCards(){
  const o=state.opts;
  ['greet','dates','total','off'].forEach(k=>$('#o-'+k).checked=!!o[k]);
+ $('#o-link').checked=o.link!==false;
  if(document.activeElement!==$('#o-note'))$('#o-note').value=o.note||'';
  if(!state.emps.length){$('#cards').innerHTML='<p class="sub">Add an employee on the Schedule tab to start.</p>';return}
  const un=state.days.flat().filter(s=>!emp(s.emp)).length;
@@ -556,7 +572,7 @@ function renderCards(){
   const f=info(e),n=f.on.filter(Boolean).length,id=esc(e.id);
   return `<article class="card mcard" style="--c:${esc(e.color)}"><header><span class="av">${esc(initials(e.name))}</span><div><h4>${esc(e.name)}</h4><span class="sub2">${hrs(f.tot)} · ${n} ${n===1?'day':'days'}</span></div><button class="btn sm" data-copy="${id}">Copy</button></header>
   <div class="wk">${DAYS.map((d,i)=>`<span class="${f.on[i]?'on':''}" title="${d}">${d.slice(0,2)}</span>`).join('')}</div>
-  <div class="bubble" id="m-${id}">${esc(msg(e))}</div></article>`;
+  <div class="bubble" id="m-${id}">${esc(msg(e))}</div>${shareLinks.get(e.id)?`<div class="plink"><span>🔒 Private link, only for ${esc(e.name.split(/\s+/)[0])}</span><button class="tbtn" data-lcopy="${id}">Copy link</button><button class="tbtn" data-lopen="${id}">Preview</button><button class="tbtn red" data-lreset="${id}">New link</button></div>`:''}</article>`;
  }).join('');
 }
 
@@ -701,10 +717,23 @@ $('#wkBtn').addEventListener('click',()=>{const i=$('#wkDate');try{i.showPicker(
 $('#prevWk').addEventListener('click',()=>{const b=base();setWeek(new Date(b.getFullYear(),b.getMonth(),b.getDate()-7))});
 $('#nextWk').addEventListener('click',()=>{const b=base();setWeek(new Date(b.getFullYear(),b.getMonth(),b.getDate()+7))});
 
-['greet','dates','total','off'].forEach(k=>$('#o-'+k).addEventListener('change',e=>{if(isLocked()){state.opts[k]=e.target.checked;renderCards();return}commit();state.opts[k]=e.target.checked;renderCards();save()}));
+['greet','dates','total','off','link'].forEach(k=>$('#o-'+k).addEventListener('change',e=>{if(isLocked()){state.opts[k]=e.target.checked;renderCards();return}commit();state.opts[k]=e.target.checked;renderCards();save()}));
 $('#o-note').addEventListener('input',e=>{state.opts.note=e.target.value;if(!isLocked())dirty=true;renderCards();save()});
 
-$('#cards').addEventListener('click',e=>{
+$('#cards').addEventListener('click',async e=>{
+ const l=e.target.closest('button[data-lcopy],button[data-lopen],button[data-lreset]');
+ if(l){
+  const id=l.dataset.lcopy||l.dataset.lopen||l.dataset.lreset,em=emp(id),tok=shareLinks.get(id);if(!em||!tok)return;
+  if(l.dataset.lcopy)copy(shareURL(tok),`${em.name.split(/\s+/)[0]}'s link`,null);
+  else if(l.dataset.lopen)window.open(shareURL(tok),'_blank','noopener');
+  else{
+   if(!l.dataset.armed){l.dataset.armed='1';l.textContent='Tap again: old link stops working';setTimeout(()=>{if(l.isConnected){delete l.dataset.armed;l.textContent='New link'}},3500);return}
+   const {data,error}=await sb.rpc('reset_share_link',{p_client_id:id});
+   if(error){toast(friendly(error));return}
+   shareLinks.set(id,data);renderCards();toast(`New link for ${em.name.split(/\s+/)[0]}. The old one no longer works.`);
+  }
+  return;
+ }
  const b=e.target.closest('button[data-copy]');if(!b)return;
  const em=emp(b.dataset.copy);
  if(em)copy(msg(em),`${em.name.split(/\s+/)[0]}'s schedule`,document.getElementById('m-'+em.id));
@@ -763,7 +792,7 @@ const isLocked=()=>ready()&&!!wk.fin&&!wk.open;
 const guard=()=>{if(!isLocked())return false;toast('This week is finalized. Tap “New revision” to edit.');return true};
 const fmtWhen=ts=>ts?new Date(ts).toLocaleString('en-US',{month:'short',day:'numeric',hour:'numeric',minute:'2-digit'}):'';
 const fmtTime=d=>d.toLocaleTimeString('en-US',{hour:'numeric',minute:'2-digit'});
-const SETTINGS=['greet','dates','total','off','note'];
+const SETTINGS=['greet','dates','total','off','note','link'];
 const pickOpts=o=>Object.fromEntries(SETTINGS.map(k=>[k,o[k]]));
 const statusLabel={draft:'Draft',finalized:'Finalized',revised:'Revision',archived:'Archived'};
 const weekRange=ws=>{const a=parse(ws),b=new Date(a.getFullYear(),a.getMonth(),a.getDate()+6);return a.getMonth()===b.getMonth()?`${MS(a)} ${a.getDate()} – ${b.getDate()}, ${b.getFullYear()}`:`${MS(a)} ${a.getDate()} – ${MS(b)} ${b.getDate()}, ${b.getFullYear()}`};
@@ -790,7 +819,7 @@ function initCloud(){
   const was=user?.id;user=session?.user||null;
   if(ev==='PASSWORD_RECOVERY'){setTimeout(()=>openAcct('recover'),0);return}
   if(user&&user.id!==was)setTimeout(afterSignIn,0);
-  if(!user&&was){isAdmin=false;profile=null;wk={open:null,fin:null,versions:[]};H=null;setSync('off','Sign in');renderAll()}
+  if(!user&&was){isAdmin=false;profile=null;shareLinks=new Map();wk={open:null,fin:null,versions:[]};H=null;setSync('off','Sign in');renderAll()}
  });
  addEventListener('online',()=>{if(ready()&&dirty)uploadNow()});
  document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&ready()&&!dirty&&!saving&&!conflict)refreshFromCloud()});
@@ -814,9 +843,20 @@ async function afterSignIn(){
   toast('Uploaded changes made while offline');
  }
  await refreshFromCloud(true);
+ loadShareLinks();
 }
 
 // Pull employees + the current week from the cloud into the planner.
+// Private schedule links: client_id -> secret code. Made once per employee, kept until reset.
+let shareLinks=new Map(),linksBusy=false;
+const SHARE_BASE=/netlify\.app$|github\.io$|^localhost|^127\./.test(location.hostname)?location.origin+location.pathname:'https://scheduledwork.netlify.app/';
+const shareURL=t=>`${SHARE_BASE}?s=${t}`;
+async function loadShareLinks(){
+ if(!ready()||linksBusy)return;linksBusy=true;
+ const {data,error}=await sb.rpc('ensure_share_links');linksBusy=false;
+ if(error){console.warn('share links',error.message);return}   // e.g. migration 4 not run yet: messages just have no link
+ shareLinks=new Map((data||[]).map(r=>[r.client_id,r.token]));renderCards();
+}
 async function refreshFromCloud(first){
  if(first)try{localStorage.setItem(KEY+'-backup',JSON.stringify(state))}catch(e){}
  const {data,error}=await sb.from('employees').select('id,client_id,name,color,active').order('created_at');
@@ -882,6 +922,7 @@ async function uploadNow(){
    const isNew=!wk.open||wk.open.id!==data.id;
    wk.open=data;if(isNew){wk.versions=[...wk.versions.filter(v=>v.id!==data.id),data]}
    lastSync=new Date();setSync('ok',`Saved ${fmtTime(lastSync)}`);H=null;
+   if(state.emps.some(e=>!shareLinks.has(e.id)))loadShareLinks();   // a new employee needs a link
    if(!dirty&&!againAfter)try{localStorage.removeItem(KEY+'-pending')}catch(e){}
    if(isNew)renderCloud();else renderWkbar();
   }
@@ -1137,7 +1178,12 @@ function people(){
 // One finalized week for one person: a Monday-Sunday grid with a time track per day.
 function personWeek(r,e){
  const ver=H.weeks.flatMap(w=>w.versions).find(v=>v.id===r.version_id);
- const mine=(ver?.shifts||[]).filter(x=>x.employee_id===r.employee_id).map(x=>({d:x.day_index,a:x.start_min,b:x.start_min+dur({start:x.start_min,end:x.end_min})})).sort((p,q)=>p.d-q.d||p.a-q.a);
+ const mine=(ver?.shifts||[]).filter(x=>x.employee_id===r.employee_id).map(x=>({d:x.day_index,a:x.start_min,b:x.start_min+dur({start:x.start_min,end:x.end_min})}));
+ return weekGrid(r.week_start,mine,e.color,`<span class="stc finalized">v${r.version_no}</span>`);
+}
+// The grid itself, shared by History > People and the employee's private link page.
+function weekGrid(weekStart,shifts,color,badge){
+ const mine=shifts.slice().sort((p,q)=>p.d-q.d||p.a-q.a),r={week_start:weekStart,hours:mine.reduce((a,x)=>a+x.b-x.a,0)/60,shift_count:mine.length};
  // time window: the hours this person works this week, at least 8 hours tall, on whole hours
  let lo=Math.floor(Math.min(...mine.map(x=>x.a),600)/60),hi=Math.ceil(Math.max(...mine.map(x=>x.b),1200)/60);
  if(hi-lo<8)hi=lo+8;
@@ -1163,11 +1209,33 @@ function personWeek(r,e){
   }
  }
  const worked=7-offDays.length;
- return `<div class="pwk" style="--c:${esc(e.color)};--h:${H_PX}px;--hs:${hs}px">
-  <div class="etop"><b>${weekRange(r.week_start)}</b><span class="stc finalized">v${r.version_no}</span><span class="eh">${hrs(Number(r.hours)*60)}</span></div>
+ return `<div class="pwk" style="--c:${esc(color)};--h:${H_PX}px;--hs:${hs}px">
+  <div class="etop"><b>${weekRange(r.week_start)}</b>${badge||''}<span class="eh">${hrs(Number(r.hours)*60)}</span></div>
   <div class="pwsum"><b>${worked}</b> ${worked===1?'day':'days'} working · <b>${r.shift_count}</b> ${r.shift_count===1?'shift':'shifts'} · off ${offDays.length?offDays.join(', '):'none'}</div>
   <div class="wg">${heads}${tracks}${feet}</div>
   <ul class="wlist">${lines}</ul></div>`;
+}
+
+// ---------- Employee view: opened from a private link (?s=CODE) ----------
+const shareToken=(()=>{try{const t=new URLSearchParams(location.search).get('s');return /^[0-9a-f]{32}$/.test(t||'')?t:null}catch(e){return null}})();
+async function startShare(){
+ document.body.dataset.mode='share';
+ const box=document.createElement('div');box.id='share';box.innerHTML='<p class="sub">Loading your schedule…</p>';document.body.appendChild(box);
+ if(!window.supabase){box.innerHTML='<p class="warn">Could not load. Check your connection and refresh.</p>';return}
+ // a separate client that never reads or keeps a login, so a manager's session on this browser is not used
+ const cl=window.supabase.createClient(SUPABASE_URL,SUPABASE_ANON_KEY,{auth:{persistSession:false,autoRefreshToken:false,detectSessionInUrl:false}});
+ const {data,error}=await cl.rpc('get_shared_schedule',{p_token:shareToken});
+ if(error){box.innerHTML='<p class="warn">Could not load your schedule. Check your connection and refresh.</p>';return}
+ if(!data){box.innerHTML='<div class="wkcard"><h1 style="font-size:24px">This link doesn\'t work</h1><p class="sub">It may have been replaced with a new one. Ask your manager for your current link.</p></div>';return}
+ document.title=`${data.name.split(/\s+/)[0]}'s schedule`;
+ const thisMon=iso(monday(new Date()));
+ const weeks=(data.weeks||[]).map(w=>({...w,ws:String(w.week_start).slice(0,10)}));
+ const tag=ws=>ws===thisMon?'<span class="stc draft">This week</span>':ws>thisMon?'<span class="stc">Upcoming</span>':'<span class="stc">Last week</span>';
+ const order=[...weeks.filter(w=>w.ws>=thisMon),...weeks.filter(w=>w.ws<thisMon).reverse()];
+ const cards=order.map(w=>`<div class="wkcard">${weekGrid(w.ws,(w.shifts||[]).map(x=>({d:x.day,a:x.start,b:x.start+dur({start:x.start,end:x.end})})),data.color,tag(w.ws))}</div>`).join('');
+ box.innerHTML=`<div class="hello" style="--c:${esc(data.color)}"><span class="av" style="background:var(--c)">${esc(initials(data.name))}</span><div><h1>Hi ${esc(data.name.split(/\s+/)[0])}</h1><p class="sub" style="margin:2px 0 0">Your work schedule</p></div></div>
+ ${cards||'<div class="wkcard"><p>No schedule has been published for you yet. Check back after your manager finalizes the week.</p></div>'}
+ <p class="foot">Only finalized schedules are shown, and this page updates whenever a new one is published.<br>This link is private to you. Please don't share it.</p>`;
 }
 
 function csvFor(list){
@@ -1274,7 +1342,7 @@ $('#hseg').addEventListener('click',e=>{const b=e.target.closest('button[data-t]
  addEventListener('pointerup',end);addEventListener('pointercancel',end);
 }
 window.claude?.hot?.snapshot?.(()=>state);
-const start=d=>{state=valid(d)?migrate(d):(load()||sample());renderAll();if(!booted){booted=true;initCloud()}};
+const start=d=>{if(shareToken){if(!booted){booted=true;startShare()}return}state=valid(d)?migrate(d):(load()||sample());renderAll();if(!booted){booted=true;initCloud()}};
 window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??null);
 }
 </script>
