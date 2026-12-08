@@ -843,7 +843,6 @@ async function afterSignIn(){
   toast('Uploaded changes made while offline');
  }
  await refreshFromCloud(true);
- loadShareLinks();
 }
 
 // Pull employees + the current week from the cloud into the planner.
@@ -865,6 +864,7 @@ async function refreshFromCloud(first){
  const act=data.filter(e=>e.active);
  if(act.length||first)state.emps=act.map(e=>({id:e.client_id,name:e.name,color:e.color}));
  await loadWeek();
+ loadShareLinks();   // picks up a New link made on another device
 }
 
 async function loadWeek(){
@@ -1224,8 +1224,15 @@ async function startShare(){
  if(!window.supabase){box.innerHTML='<p class="warn">Could not load. Check your connection and refresh.</p>';return}
  // a separate client that never reads or keeps a login, so a manager's session on this browser is not used
  const cl=window.supabase.createClient(SUPABASE_URL,SUPABASE_ANON_KEY,{auth:{persistSession:false,autoRefreshToken:false,detectSessionInUrl:false}});
+ const load=()=>renderShare(box,cl);
+ await load();
+ // fetch again whenever they come back to the page, so a newly finalized change shows up
+ let last=Date.now();
+ document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&Date.now()-last>5000){last=Date.now();load()}});
+}
+async function renderShare(box,cl){
  const {data,error}=await cl.rpc('get_shared_schedule',{p_token:shareToken});
- if(error){box.innerHTML='<p class="warn">Could not load your schedule. Check your connection and refresh.</p>';return}
+ if(error){if(!box.querySelector('.pwk'))box.innerHTML='<p class="warn">Could not load your schedule. Check your connection and refresh.</p>';return}   // keep what's on screen if a later refresh fails
  if(!data){box.innerHTML='<div class="wkcard"><h1 style="font-size:24px">This link doesn\'t work</h1><p class="sub">It may have been replaced with a new one. Ask your manager for your current link.</p></div>';return}
  document.title=`${data.name.split(/\s+/)[0]}'s schedule`;
  const thisMon=iso(monday(new Date()));
