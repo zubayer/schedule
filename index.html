@@ -252,6 +252,7 @@ body.cloud #sample{display:none}
 .pchip .av{width:30px;height:30px;font-size:12.5px}
 .pchip.on{border-color:var(--c);background:color-mix(in srgb,var(--c) 12%,var(--card))}
 @media(max-width:640px){.cd{min-height:52px;padding:4px}.cd small{display:none}.dots i{width:7px;height:7px}}
+@media(hover:hover) and (pointer:fine){.qk{scrollbar-width:thin;scrollbar-color:color-mix(in srgb,var(--mute) 45%,transparent) transparent;cursor:grab;padding-bottom:6px}.qk::-webkit-scrollbar{display:block;height:6px}.qk::-webkit-scrollbar-thumb{background:color-mix(in srgb,var(--mute) 45%,transparent);border-radius:3px}.qk.drag{cursor:grabbing;user-select:none}.qk.drag .qb{pointer-events:none}}
 </style>
 </head>
 <body data-view="sched" data-side="map">
@@ -1132,6 +1133,31 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape')closeAcct()});
 $('#hbody').addEventListener('click',e=>{const b=e.target.closest('[data-h]');if(b)histClick(b)});
 $('#hseg').addEventListener('click',e=>{const b=e.target.closest('button[data-t]');if(!b)return;hv.tab=b.dataset.t;hv.week=null;renderHist()});
 
+// Quick-hour rows: let a mouse scroll them sideways (wheel, or click-and-drag).
+{
+ const days=$('#days');
+ days.addEventListener('wheel',e=>{
+  const q=e.target.closest('.qk');if(!q||q.scrollWidth<=q.clientWidth)return;
+  const d=Math.abs(e.deltaX)>Math.abs(e.deltaY)?e.deltaX:e.deltaY;
+  const max=q.scrollWidth-q.clientWidth;
+  if((d<0&&q.scrollLeft<=0)||(d>0&&q.scrollLeft>=max-1))return; // at the end: let the page scroll
+  q.scrollLeft+=d;e.preventDefault();
+ },{passive:false});
+ let drag=null;
+ days.addEventListener('pointerdown',e=>{
+  if(e.pointerType!=='mouse'||e.button!==0)return;
+  const q=e.target.closest('.qk');if(!q||q.scrollWidth<=q.clientWidth)return;
+  drag={q,x:e.clientX,left:q.scrollLeft,moved:false,id:e.pointerId};
+ });
+ addEventListener('pointermove',e=>{
+  if(!drag||e.pointerId!==drag.id)return;
+  const dx=e.clientX-drag.x;
+  if(!drag.moved&&Math.abs(dx)>5){drag.moved=true;drag.q.classList.add('drag')}
+  if(drag.moved)drag.q.scrollLeft=drag.left-dx;
+ });
+ const end=()=>{if(!drag)return;const d=drag;drag=null;if(d.moved)setTimeout(()=>d.q.classList.remove('drag'),0)};
+ addEventListener('pointerup',end);addEventListener('pointercancel',end);
+}
 window.claude?.hot?.snapshot?.(()=>state);
 const start=d=>{state=valid(d)?migrate(d):(load()||sample());renderAll();if(!booted){booted=true;initCloud()}};
 window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??null);
