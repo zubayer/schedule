@@ -246,7 +246,18 @@ body.cloud #sample{display:none}
 .wrow:hover,.vrow:hover{background:var(--fill)}
 .wt{font-weight:700;font-size:17px;margin-right:auto}
 .wm{flex-basis:100%;font-size:14px;color:var(--mute)}
-.vrow span:last-child{font-size:14px;color:var(--mute)}
+.wm .empty{color:var(--amb);font-weight:600}
+.wx{flex-basis:100%;font-size:13px;color:var(--mute);line-height:1.35}
+.when{display:inline-block;margin-left:8px;font-size:12px;font-weight:600;padding:2px 7px;border-radius:6px;vertical-align:2px;background:var(--fill);color:var(--mute)}
+.when.now{background:color-mix(in srgb,var(--acc) 15%,transparent);color:var(--acc)}
+.vrow .viewing{flex-basis:100%;font-style:normal;font-size:12px;font-weight:600;color:var(--acc)}
+.legend{margin:0 0 12px;background:var(--card);border-radius:12px;padding:10px 16px;font-size:14px}
+.legend summary{cursor:pointer;font-weight:600;color:var(--acc)}
+.legend ul{list-style:none;margin:10px 0 2px;padding:0;display:grid;gap:10px}
+.legend li{line-height:1.4;color:var(--mute)}
+.legend li .stc{margin-right:6px}
+.legend li b{color:var(--ink)}
+.vrow>span:not(.stc){font-size:14px;color:var(--mute)}
 .vrow.on{background:color-mix(in srgb,var(--acc) 10%,transparent)}
 .hact{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}
 .audit{list-style:none;margin:0;padding:0}
@@ -1007,15 +1018,46 @@ function renderHist(){
  else el.innerHTML=people();
 }
 
+const whenOf=ws=>{const t=iso(monday(new Date()));return ws===t?'now':ws>t?'next':'past'};
+const whenLabel={now:'This week',next:'Upcoming',past:'Past'};
+// One plain sentence about where a week stands.
+function weekSentence(w,v,open){
+ const n=x=>(x.shifts||[]).length,empty=x=>n(x)?`${n(x)} ${n(x)===1?'shift':'shifts'}`:'empty';
+ if(v.status==='finalized'&&open&&open.id!==v.id)return `v${v.version_no} is the official schedule (${empty(v)}). v${open.version_no} is an unfinished edit (${empty(open)}); it replaces v${v.version_no} only if you finalize it.`;
+ if(v.status==='finalized')return `v${v.version_no} is the official, locked schedule (${empty(v)}).`;
+ if(v.status==='draft')return `Still being planned (${empty(v)}). Not official until you finalize it.`;
+ if(v.status==='revised')return `Being edited (${empty(v)}). Not official until you finalize it.`;
+ return `Only older versions are kept for this week.`;
+}
+function legend(){
+ return `<details class="legend"><summary>What do Draft, Finalized and v1, v2 mean?</summary>
+ <ul>
+  <li><span class="stc draft">Draft</span> The week you're planning. Saves itself as you edit. Not official yet.</li>
+  <li><span class="stc finalized">Finalized</span> The official, locked schedule (the one you send). Nobody can change it.</li>
+  <li><span class="stc revised">Revision</span> An editable copy of a finalized week, made with <b>New revision</b>. When you finalize it, it becomes the official one.</li>
+  <li><span class="stc archived">Archived</span> An older official version, kept for the record after a revision was finalized.</li>
+  <li><b>v1, v2, v3</b> The 1st, 2nd, 3rd saved version of that week. A week only gets a new number when you start a revision.</li>
+ </ul></details>`;
+}
+function verNote(x,w){
+ const n=(x.shifts||[]).length,cnt=n?`${n} ${n===1?'shift':'shifts'}, ${hrs(shiftsHours(x.shifts))}`:'no shifts';
+ const src=w.versions.find(y=>y.id===x.based_on);
+ if(x.status==='finalized')return `Official schedule · ${cnt} · locked ${fmtWhen(x.finalized_at)}`;
+ if(x.status==='archived')return `Old official version · ${cnt} · was locked ${fmtWhen(x.finalized_at)}`;
+ if(x.status==='revised')return `Unfinished edit${src?` of v${src.version_no}`:''} · ${cnt} · last change ${fmtWhen(x.updated_at)} · not official yet`;
+ return `Planning draft · ${cnt} · last change ${fmtWhen(x.updated_at)} · not official yet`;
+}
 function weekList(){
  if(!H.weeks.length)return '<div class="card pad"><p>No saved weeks yet. Edit the schedule and it saves a draft here automatically.</p></div>';
  const rows=H.weeks.map(w=>{
   const v=official(w);if(!v)return '';
   const sh=v.shifts||[],ppl=new Set(sh.map(s=>s.employee_id).filter(Boolean)).size;
-  return `<button class="wrow" data-h="week" data-id="${esc(w.id)}"><span class="wt">${weekRange(w.ws)}</span>${stc(v)}<span class="wm">${hrs(shiftsHours(sh))} · ${sh.length} ${sh.length===1?'shift':'shifts'} · ${ppl} ${ppl===1?'person':'people'} · ${w.versions.length} ${w.versions.length===1?'version':'versions'}</span></button>`;
+  const open=w.versions.find(x=>x.status==='draft'||x.status==='revised');
+  const editing=open&&open.id!==v.id?`<span class="stc ${open.status}">Editing v${open.version_no}</span>`:'';
+  return `<button class="wrow" data-h="week" data-id="${esc(w.id)}"><span class="wt">${weekRange(w.ws)}<span class="when ${whenOf(w.ws)}">${whenLabel[whenOf(w.ws)]}</span></span>${stc(v)}${editing}<span class="wm">${sh.length?`${hrs(shiftsHours(sh))} · ${sh.length} ${sh.length===1?'shift':'shifts'} · ${ppl} ${ppl===1?'person':'people'}`:'<b class="empty">No shifts</b>'}</span><span class="wx">${weekSentence(w,v,open)}</span></button>`;
  }).join('');
  const act=H.audit.slice(0,8).map(a=>`<li><b>${esc(a.action)}</b>${a.week_start?` · ${weekRange(a.week_start)}`:''}<span>${fmtWhen(a.changed_at)}</span></li>`).join('');
- return `<div class="card list">${rows}</div><div class="hact"><button class="btn sm ghost" data-h="csvAll">Export all (CSV)</button><button class="btn sm ghost" data-h="reload">Refresh</button></div>
+ return `${legend()}<div class="card list">${rows}</div><div class="hact"><button class="btn sm ghost" data-h="csvAll">Export all (CSV)</button><button class="btn sm ghost" data-h="reload">Refresh</button></div>
  <h3 class="gh">Recent activity</h3><div class="card pad"><ul class="audit">${act||'<li>No activity yet.</li>'}</ul></div>`;
 }
 
@@ -1043,16 +1085,17 @@ function weekDetail(){
  const w=H.weeks.find(x=>x.id===hv.week);if(!w){hv.week=null;return weekList()}
  const v=w.versions.find(x=>x.id===hv.ver)||official(w);hv.ver=v.id;
  const prev=w.versions.find(x=>x.id===v.based_on)||w.versions.find(x=>x.version_no===v.version_no-1);
- const vlist=w.versions.map(x=>`<button class="vrow${x.id===v.id?' on':''}" data-h="ver" data-id="${esc(x.id)}">${stc(x)}<span>${x.status==='finalized'||x.status==='archived'?'Finalized '+fmtWhen(x.finalized_at):'Edited '+fmtWhen(x.updated_at)}${x.note?' · '+esc(x.note):''}</span></button>`).join('');
+ const vlist=w.versions.map(x=>`<button class="vrow${x.id===v.id?' on':''}" data-h="ver" data-id="${esc(x.id)}">${stc(x)}<span>${verNote(x,w)}${x.note?' · '+esc(x.note):''}</span>${x.id===v.id?'<em class="viewing">Showing below</em>':''}</button>`).join('');
+ const open=w.versions.find(x=>x.status==='draft'||x.status==='revised');
  const d=prev?diff(prev,v):[];
  const ch=prev?`<h3 class="gh">Changes from v${prev.version_no}</h3><div class="card pad">${d.length?`<ul class="diff">${d.map(([_,k,t])=>`<li class="${k}">${esc(t)}</li>`).join('')}</ul>`:'<p class="sub">No shift changes.</p>'}</div>`:'';
  const editable=v.status==='draft'||v.status==='revised';
  const audit=H.audit.filter(a=>a.week_start===w.ws).map(a=>`<li><b>${esc(a.action)}</b><span>${fmtWhen(a.changed_at)}</span></li>`).join('');
  return `<button class="tbtn" data-h="back">‹ All weeks</button>
- <div class="lthead"><div><h2 class="lt" style="font-size:26px">${weekRange(w.ws)}</h2><p class="sub">${hrs(shiftsHours(v.shifts||[]))} · ${(v.shifts||[]).length} shifts</p></div></div>
- <h3 class="gh">Versions</h3><div class="card list">${vlist}</div>
- <div class="hact">${w.ws===state.week?'':`<button class="btn sm" data-h="open">Open this week</button>`}<button class="btn sm ghost" data-h="copy">Copy into planner (${weekRange(state.week)})</button>${!editable?`<button class="btn sm ghost" data-h="restore">Restore as new revision</button>`:''}<button class="btn sm ghost" data-h="csv">Export CSV</button></div>
- <h3 class="gh">Version ${v.version_no} schedule</h3><div class="card pad vdays">${verDays(v)}</div>${ch}
+ <div class="lthead"><div><h2 class="lt" style="font-size:26px">${weekRange(w.ws)}</h2><p class="sub">${whenLabel[whenOf(w.ws)]} · ${weekSentence(w,official(w),open)}</p></div></div>
+ <h3 class="gh">Versions</h3><p class="sub" style="margin:-4px 0 8px">Tap a version to see its shifts. Newest is at the top.</p><div class="card list">${vlist}</div>${legend()}
+ <div class="hact">${w.ws===state.week?'':`<button class="btn sm" data-h="open">Open this week</button>`}${w.ws===state.week?'':`<button class="btn sm ghost" data-h="copy" title="Replaces the shifts in the week you're planning">Use v${v.version_no}'s shifts in ${weekRange(state.week)}</button>`}${!editable&&!open?`<button class="btn sm ghost" data-h="restore">Start a revision from v${v.version_no}</button>`:''}<button class="btn sm ghost" data-h="csv">Export CSV</button></div>
+ <h3 class="gh">Version ${v.version_no} schedule ${stc(v)}</h3><div class="card pad vdays">${verDays(v)}</div>${ch}
  <h3 class="gh">Audit trail</h3><div class="card pad"><ul class="audit">${audit||'<li>No events.</li>'}</ul></div>`;
 }
 
@@ -1177,7 +1220,7 @@ $('#syncBtn').addEventListener('click',()=>openAcct());
 $('#wkbar').addEventListener('click',async e=>{
  const b=e.target.closest('button[data-w]');if(!b)return;
  const a=b.dataset.w;
- if((a==='fin'||a==='discard')&&!b.dataset.armed){const t=b.textContent;b.dataset.armed='1';b.textContent=a==='fin'?'Tap again to lock':'Tap again to discard';setTimeout(()=>{if(b.isConnected){delete b.dataset.armed;b.textContent=t}},3000);return}
+ if((a==='fin'||a==='discard')&&!b.dataset.armed){const t=b.textContent;b.dataset.armed='1';b.textContent=a==='fin'?(state.days.some(d=>d.length)?'Tap again to lock':'No shifts! Tap again to lock'):'Tap again to discard';setTimeout(()=>{if(b.isConnected){delete b.dataset.armed;b.textContent=t}},3000);return}
  b.disabled=true;
  if(a==='fin')await finalizeWeek();else if(a==='rev')await newRevision();else if(a==='discard')await discardRevision();else if(a==='reload'){conflict=false;await refreshFromCloud()}
  if(b.isConnected)b.disabled=false;
