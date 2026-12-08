@@ -323,7 +323,7 @@ body.cloud #sample{display:none}
 </nav>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 <div class="modal" id="acct" role="dialog" aria-modal="true" aria-label="Account and sync"><div class="panel"><button class="xb close" data-a="close" aria-label="Close"><svg width="14" height="14" viewBox="0 0 14 14"><path d="M2 2l10 10M12 2 2 12" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button><div id="acctBody"></div></div></div>
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.2/dist/umd/supabase.js"></script>
 
 <script>
 {
@@ -332,8 +332,8 @@ const COLORS=['#0a6cf0','#e5322d','#1e9e4a','#e07800','#9b45d0','#e0245e','#0891
 const KEY='weekly-shift-schedule-v1';
 // ---- Cloud settings (Supabase). The anon key is meant to be public:
 // Row Level Security in the database decides what each login may see.
-const SUPABASE_URL='';
-const SUPABASE_ANON_KEY='';
+const SUPABASE_URL='https://qfazuykyzimnvivpreve.supabase.co';
+const SUPABASE_ANON_KEY='sb_publishable_aps1CQxVZ1EMzfH4_1FUZg_52_eYGk6';  // publishable key: safe in the browser
 const $=s=>document.querySelector(s);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const nid=p=>p+'_'+Date.now().toString(36)+Math.random().toString(36).slice(2,7);

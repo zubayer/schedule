@@ -16,7 +16,7 @@ The whole database lives in one file: [`supabase/migrations/20261208000000_init.
 4. **Connect the app.** Copy the **Project URL** and **anon / publishable key** from **Project Settings → API** into the top of `index.html`:
    ```js
    const SUPABASE_URL='https://xxxx.supabase.co';
-   const SUPABASE_ANON_KEY='eyJ...';
+   const SUPABASE_ANON_KEY='sb_publishable_...';   // or the legacy anon key 'eyJ...'
    ```
    The anon key is meant to be public. It only lets someone *ask*; Row Level Security (section 5) decides what they get. **Never** put the `service_role` / secret key in the app.
 5. **Create your account.** Open the app, tap the sync button (top right of Schedule), then **Create account**, and confirm the email.
