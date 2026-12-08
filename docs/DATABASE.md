@@ -1,5 +1,7 @@
 # ScheduledWork database guide
 
+> Want to build all of this yourself, step by step? Follow the hands-on course in [TUTORIAL.md](TUTORIAL.md).
+
 This guide explains the cloud side of ScheduledWork: what each piece is, why it's built that way, and how to set it up. Each topic follows the same order: **the idea → an analogy → the real SQL → a worked example**.
 
 The whole database lives in one file: [`supabase/migrations/20261208000000_init.sql`](../supabase/migrations/20261208000000_init.sql). Every block in that file has a plain-English comment, so you can read it alongside this guide.
