@@ -142,6 +142,33 @@ button.lrow:hover{background:var(--fill)}
 .ebar i{display:block;height:100%;background:var(--c);border-right:2px solid var(--card)}
 .ebar i:nth-child(even){filter:brightness(1.15)}
 .edays{font-size:13px;color:var(--mute);margin-left:46px}
+.pwk{padding:14px 0 16px;border-top:.5px solid var(--sep)}
+.pwk:first-child{border-top:0;padding-top:2px}
+.pwk .etop .stc{margin-left:6px}
+.pwsum{font-size:13px;color:var(--mute);margin:3px 0 12px}
+.pwsum b{color:var(--ink);font-weight:600}
+.wg{display:grid;grid-template-columns:30px repeat(7,minmax(0,1fr));gap:4px;align-items:stretch}
+.wg .wh{text-align:center;line-height:1.15;padding-bottom:4px}
+.wg .wh span{display:block;font-size:11px;font-weight:600;color:var(--mute);text-transform:uppercase;letter-spacing:.02em}
+.wg .wh b{display:block;font-size:17px;font-weight:600}
+.wg .wh.on b{color:var(--c)}
+.wg .wh.today b{display:inline-grid;place-items:center;width:26px;height:26px;border-radius:50%;background:var(--red);color:#fff;font-size:15px}
+.wax{position:relative;height:var(--h)}
+.wax span{position:absolute;right:2px;transform:translateY(-50%);font-size:10px;color:var(--mute);white-space:nowrap}
+.wtr{position:relative;height:var(--h);border-radius:8px;background:var(--fill);overflow:hidden;background-image:repeating-linear-gradient(to bottom,transparent 0 calc(var(--hs) - 1px),var(--grid) calc(var(--hs) - 1px) var(--hs))}
+.wtr.off{background-image:repeating-linear-gradient(135deg,transparent 0 6px,var(--grid) 6px 8px);opacity:.75}
+.wtr i{position:absolute;left:3px;right:3px;border-radius:6px;background:var(--c);box-shadow:0 1px 3px rgba(0,0,0,.25);display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:11px;line-height:1.15;font-weight:700;font-style:normal;color:#fff;overflow:hidden;white-space:nowrap}
+.wtr em{position:absolute;inset:0;display:grid;place-items:center;font-style:normal;font-size:11px;font-weight:600;color:var(--mute);writing-mode:vertical-rl;letter-spacing:.08em;text-transform:uppercase}
+.wft{text-align:center;font-size:11px;line-height:1.3;color:var(--mute);padding-top:5px;font-variant-numeric:tabular-nums}
+.wft b{display:block;color:var(--ink);font-size:12px;font-weight:600}
+.wft.off{color:var(--mute);opacity:.8}
+.wlist{list-style:none;margin:12px 0 0;padding:0;font-size:14px}
+.wlist li{display:flex;gap:8px;padding:5px 0;border-top:.5px solid var(--sep)}
+.wlist li:first-child{border-top:0}
+.wlist li b{font-weight:600;min-width:96px}
+.wlist li span{color:var(--mute)}
+.wlist li .wl-h{margin-left:auto;color:var(--ink);font-weight:600;font-variant-numeric:tabular-nums}
+.wlist li.off b,.wlist li.off span{color:var(--mute);font-weight:400}
 .mcard{padding:14px 16px 16px}
 .mcard header{display:flex;align-items:center;gap:10px}
 .mcard h4{margin:0;font-size:17px;font-weight:600}
@@ -1056,12 +1083,48 @@ function people(){
  const sel=hv.emp&&H.emps.get(hv.emp)?hv.emp:(hv.emp=all[0].id);
  const chips=all.map(e=>`<button class="pchip${e.id===sel?' on':''}" data-h="emp" data-id="${esc(e.id)}" style="--c:${esc(e.color)}"><span class="av">${esc(initials(e.name))}</span>${esc(e.name)}${e.active?'':' (removed)'}</button>`).join('');
  const rows=H.ewh.filter(r=>r.employee_id===sel);
- const tot=rows.reduce((a,r)=>a+Number(r.hours),0),mx=Math.max(1,...rows.map(r=>Number(r.hours)));
+ const tot=rows.reduce((a,r)=>a+Number(r.hours),0);
  const e=H.emps.get(sel);
- const list=rows.map(r=>`<div class="erow" style="--c:${esc(e.color)}"><div class="etop"><b>${weekRange(r.week_start)}</b><span class="eh">${hrs(Number(r.hours)*60)}</span></div><div class="ebar" style="margin-left:0"><i style="width:${Number(r.hours)/mx*100}%"></i></div><div class="edays" style="margin-left:0">${r.days.map(d=>DAYS[d].slice(0,3)).join(', ')} · ${r.shift_count} ${r.shift_count===1?'shift':'shifts'} · v${r.version_no}</div></div>`).join('');
+ const list=rows.map(r=>personWeek(r,e)).join('');
  return `<div class="pchips">${chips}</div>
  <div class="stats">${[[rows.length,'weeks worked'],[Math.round(tot*10)/10,'total hours'],[rows.length?Math.round(tot/rows.length*10)/10:0,'avg hours / week'],[rows.reduce((a,r)=>a+r.shift_count,0),'shifts']].map(([v,l])=>`<div class="stat"><b>${v}</b><span>${l}</span></div>`).join('')}</div>
  <h3 class="gh">Finalized weeks</h3><div class="card pad">${list||'<p class="sub">No finalized weeks for this person yet.</p>'}</div>`;
+}
+
+// One finalized week for one person: a Monday-Sunday grid with a time track per day.
+function personWeek(r,e){
+ const ver=H.weeks.flatMap(w=>w.versions).find(v=>v.id===r.version_id);
+ const mine=(ver?.shifts||[]).filter(x=>x.employee_id===r.employee_id).map(x=>({d:x.day_index,a:x.start_min,b:x.start_min+dur({start:x.start_min,end:x.end_min})})).sort((p,q)=>p.d-q.d||p.a-q.a);
+ // time window: the hours this person works this week, at least 8 hours tall, on whole hours
+ let lo=Math.floor(Math.min(...mine.map(x=>x.a),600)/60),hi=Math.ceil(Math.max(...mine.map(x=>x.b),1200)/60);
+ if(hi-lo<8)hi=lo+8;
+ const span=(hi-lo)*60,H_PX=Math.max(150,Math.min(260,(hi-lo)*18)),hs=H_PX/(hi-lo),step=hi-lo>12?3:2;
+ const ws=parse(r.week_start),today=iso(new Date());
+ let axis='';for(let h=lo;h<=hi;h+=step)axis+=`<span style="top:${(h-lo)*hs}px">${fmtS(h*60)}</span>`;
+ let heads='<span></span>',tracks=`<div class="wax">${axis}</div>`,feet='<span></span>',lines='';
+ const offDays=[];
+ for(let d=0;d<7;d++){
+  const dt=new Date(ws);dt.setDate(ws.getDate()+d);
+  const sh=mine.filter(x=>x.d===d),mins=sh.reduce((a,x)=>a+x.b-x.a,0),label=`${DAYS[d].slice(0,3)}, ${MON(dt).slice(0,3)} ${dt.getDate()}`;
+  heads+=`<div class="wh${sh.length?' on':''}${iso(dt)===today?' today':''}"><span>${DAYS[d].slice(0,3)}</span><b>${dt.getDate()}</b></div>`;
+  if(sh.length){
+   const tall=x=>(x.b-x.a)/span*H_PX>=34;   // big enough to print the times inside the block
+   tracks+=`<div class="wtr" title="${esc(label)}">${sh.map(x=>{const t=(x.a-lo*60)/span*H_PX,h=Math.max(14,(x.b-x.a)/span*H_PX);return `<i style="top:${t}px;height:${h}px">${tall(x)?`${fmtS(x.a)}<br>${fmtS(x.b)}`:''}</i>`}).join('')}</div>`;
+   feet+=`<div class="wft">${sh.filter(x=>!tall(x)).map(x=>`${fmtS(x.a)}–${fmtS(x.b)}`).join('<br>')}<b>${hrs(mins).replace(' hrs','h').replace(' hr','h')}</b></div>`;
+   lines+=sh.map((x,k)=>`<li><b>${k?'':label}</b><span>${fmt(x.a)} – ${fmt(x.b)}</span><span class="wl-h">${hrs(x.b-x.a)}</span></li>`).join('');
+  }else{
+   offDays.push(DAYS[d].slice(0,3));
+   tracks+=`<div class="wtr off" title="${esc(label)}: day off"><em>Off</em></div>`;
+   feet+=`<div class="wft off">Off</div>`;
+   lines+=`<li class="off"><b>${label}</b><span>Day off</span></li>`;
+  }
+ }
+ const worked=7-offDays.length;
+ return `<div class="pwk" style="--c:${esc(e.color)};--h:${H_PX}px;--hs:${hs}px">
+  <div class="etop"><b>${weekRange(r.week_start)}</b><span class="stc finalized">v${r.version_no}</span><span class="eh">${hrs(Number(r.hours)*60)}</span></div>
+  <div class="pwsum"><b>${worked}</b> ${worked===1?'day':'days'} working · <b>${r.shift_count}</b> ${r.shift_count===1?'shift':'shifts'} · off ${offDays.length?offDays.join(', '):'none'}</div>
+  <div class="wg">${heads}${tracks}${feet}</div>
+  <ul class="wlist">${lines}</ul></div>`;
 }
 
 function csvFor(list){
