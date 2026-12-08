@@ -151,14 +151,14 @@ button.lrow:hover{background:var(--fill)}
 .wk span{font-size:13px;font-weight:600;text-align:center;height:26px;line-height:26px;border-radius:8px;background:var(--fill);color:var(--mute)}
 .wk .on{background:var(--c);color:#fff}
 .bubble{white-space:pre-wrap;font-size:16px;line-height:1.42;background:var(--bubble);border-radius:20px 20px 20px 6px;padding:12px 15px;overflow-wrap:anywhere;user-select:text;-webkit-user-select:text}
-.tabbar{position:fixed;left:0;right:0;bottom:0;z-index:30;display:grid;grid-template-columns:repeat(3,1fr);background:var(--bar);-webkit-backdrop-filter:saturate(180%) blur(20px);backdrop-filter:saturate(180%) blur(20px);border-top:.5px solid var(--sep);padding:6px max(8px,env(safe-area-inset-left)) calc(6px + env(safe-area-inset-bottom))}
+.tabbar{position:fixed;left:0;right:0;bottom:0;z-index:30;display:grid;grid-template-columns:repeat(4,1fr);background:var(--bar);-webkit-backdrop-filter:saturate(180%) blur(20px);backdrop-filter:saturate(180%) blur(20px);border-top:.5px solid var(--sep);padding:6px max(8px,env(safe-area-inset-left)) calc(6px + env(safe-area-inset-bottom))}
 .tabbar button{display:flex;flex-direction:column;align-items:center;gap:2px;height:50px;justify-content:center;color:var(--mute);font-size:13px;font-weight:500}
 .tabbar button[aria-selected=true]{color:var(--acc)}
 .seg{display:none;background:var(--fill);border-radius:10px;padding:2px;margin:18px 0 0;gap:2px}
 .seg button{flex:1;height:36px;border-radius:8px;font-size:15px;font-weight:600;color:var(--ink)}
 .seg button[aria-selected=true]{background:var(--card);box-shadow:0 1px 4px rgba(0,0,0,.12)}
 .view{display:none}
-body[data-view=sched] #v-sched,body[data-view=map] #v-map,body[data-view=msgs] #v-msgs{display:block}
+body[data-view=sched] #v-sched,body[data-view=map] #v-map,body[data-view=msgs] #v-msgs,body[data-view=hist] #v-hist{display:block}
 .toast{position:fixed;left:50%;bottom:calc(84px + env(safe-area-inset-bottom));transform:translate(-50%,20px);background:light-dark(rgba(30,30,32,.92),rgba(235,235,240,.95));color:light-dark(#fff,#111);font-size:15px;font-weight:600;padding:10px 18px;border-radius:22px;opacity:0;pointer-events:none;transition:opacity .2s,transform .2s;z-index:40;white-space:nowrap;max-width:90vw;overflow:hidden;text-overflow:ellipsis}
 .toast.on{opacity:1;transform:translate(-50%,0)}
 @keyframes pop{0%{box-shadow:0 0 0 0 color-mix(in srgb,var(--c) 60%,transparent);transform:scale(.97)}40%{box-shadow:0 0 0 6px color-mix(in srgb,var(--c) 30%,transparent);transform:scale(1.01)}100%{box-shadow:0 0 0 0 transparent;transform:none}}
@@ -166,7 +166,92 @@ body[data-view=sched] #v-sched,body[data-view=map] #v-map,body[data-view=msgs] #
 @media(max-width:420px){.navin{justify-content:flex-start}}
 @media(max-width:360px){.navin .ib{width:36px}#wkBtn{font-size:15px;padding:0 4px}#undo{font-size:15px}}
 @media(max-width:640px){.chip{height:36px;gap:5px;padding-left:3px}.chip .av{width:28px;height:28px;font-size:12.5px}.nm::after,.nm input{font-size:15px}.chip .xb{width:28px;height:34px}.chip .xb svg{width:11px;height:11px}.chips{gap:7px 5px}.team{padding:12px}.shift{grid-template-columns:30px minmax(0,1fr) 36px;grid-template-areas:"av who del" "tm tm tm" "qk qk qk";gap:0 8px;padding:2px 2px 8px 8px;margin-top:6px;border-radius:12px}.tm{padding-right:10px}.shift .av{width:30px;height:30px;font-size:13px}.emp{height:38px;font-size:16px}.del{width:36px;height:36px}.tm{padding-left:38px;gap:5px}.qk{margin-left:38px;margin-right:10px}.tsel{flex:1;min-width:0;height:34px;font-size:15px;border-radius:9px}}
-@media(min-width:1000px){.tabbar{display:none}.main{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:32px;align-items:start;padding-bottom:40px}.side{position:sticky;top:60px;max-height:calc(100vh - 64px);overflow:auto;padding:0 4px 24px;overscroll-behavior:contain}.seg{display:flex}#v-sched{display:block}#v-map,#v-msgs{display:none}body[data-side=map] #v-map,body[data-side=msgs] #v-msgs{display:block}.toast{bottom:28px}}
+@media(min-width:1000px){.tabbar{display:none}.main{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:32px;align-items:start;padding-bottom:40px}.side{position:sticky;top:60px;max-height:calc(100vh - 64px);overflow:auto;padding:0 4px 24px;overscroll-behavior:contain}.seg{display:flex}#v-sched{display:block}#v-map,#v-msgs,#v-hist{display:none}body[data-side=map] #v-map,body[data-side=msgs] #v-msgs,body[data-side=hist] #v-hist{display:block}.toast{bottom:28px}}
+
+.syncb{display:inline-flex;align-items:center;gap:7px;height:36px;padding:0 13px;border-radius:18px;background:var(--card);font-size:14px;font-weight:600;white-space:nowrap;flex:none}
+.syncb i{width:9px;height:9px;border-radius:50%;background:var(--mute)}
+.syncb[data-s=ok] i{background:#34c759}
+.syncb[data-s=busy] i{background:var(--acc)}
+.syncb[data-s=warn] i{background:var(--amb)}
+.syncb[data-s=err] i{background:var(--red)}
+.wkbar{display:flex;flex-wrap:wrap;align-items:center;gap:10px 12px;padding:12px 14px}
+.wkbar[hidden]{display:none}
+.wkbar .st{flex:1 1 14em;display:flex;flex-direction:column;align-items:flex-start;gap:4px}
+.wkbar .st>span:last-child{font-size:14px;color:var(--mute)}
+.wkbar .wb{display:flex;gap:8px;flex-wrap:wrap}
+.stc{display:inline-block;font-size:13px;font-weight:700;padding:3px 9px;border-radius:9px;background:var(--fill);color:var(--mute);white-space:nowrap}
+.stc.draft{background:color-mix(in srgb,var(--acc) 15%,transparent);color:var(--acc)}
+.stc.revised{background:color-mix(in srgb,var(--amb) 18%,transparent);color:var(--amb)}
+.stc.finalized{background:color-mix(in srgb,#1e9e4a 16%,transparent);color:light-dark(#157a38,#4cd77a)}
+.btn.ghost{background:var(--fill);color:var(--acc)}
+.btn.ghost.danger{color:var(--red)}
+.btn.wide{width:100%;margin-top:10px}
+body.locked .qk,body.locked .del,body.locked .dact,body.locked .chip .xb,body.locked #addEmp,body.locked #resetRow{display:none}
+body.locked .tsel,body.locked .emp{opacity:1;color:var(--ink)}
+body.locked .who::after{display:none}
+body.cloud #sample{display:none}
+.modal{position:fixed;inset:0;z-index:60;background:rgba(0,0,0,.42);display:none;align-items:flex-end;justify-content:center}
+.modal.on{display:flex}
+.panel{position:relative;background:var(--card);width:min(520px,100%);border-radius:20px 20px 0 0;padding:22px 18px calc(22px + env(safe-area-inset-bottom));max-height:92vh;overflow:auto}
+.panel h2{font-size:24px;margin:0 0 8px;letter-spacing:-.02em}
+.panel p{margin:8px 0}
+.panel pre{background:var(--fill);border-radius:10px;padding:10px;font-size:13px;overflow-x:auto;white-space:pre}
+.panel .close{position:absolute;right:10px;top:10px}
+.field{display:grid;gap:6px;margin:12px 0 0;font-size:15px;font-weight:600}
+.field input{height:46px;border:0;border-radius:12px;background:var(--fill);padding:0 14px;font-size:17px;font-weight:400}
+.row2{display:flex;justify-content:space-between;margin:6px 0}
+.lnk{color:var(--acc);font-size:15px;height:40px}
+.err{color:var(--red);font-size:14px;min-height:1em}
+@media(min-width:640px){.modal{align-items:center}.panel{border-radius:20px}}
+.seg2{display:flex;background:var(--fill);border-radius:10px;padding:2px;gap:2px;margin:14px 0 4px}
+.seg2 button{flex:1;height:36px;border-radius:8px;font-size:15px;font-weight:600}
+.seg2 button[aria-selected=true]{background:light-dark(#fff,#636366);box-shadow:0 1px 4px rgba(0,0,0,.12)}
+#hbody{margin-top:12px}
+.wrow,.vrow{display:flex;flex-wrap:wrap;align-items:center;gap:4px 10px;width:100%;text-align:left;padding:12px 16px;border-top:.5px solid var(--sep)}
+.wrow:first-child,.vrow:first-child{border-top:0}
+.wrow:hover,.vrow:hover{background:var(--fill)}
+.wt{font-weight:700;font-size:17px;margin-right:auto}
+.wm{flex-basis:100%;font-size:14px;color:var(--mute)}
+.vrow span:last-child{font-size:14px;color:var(--mute)}
+.vrow.on{background:color-mix(in srgb,var(--acc) 10%,transparent)}
+.hact{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}
+.audit{list-style:none;margin:0;padding:0}
+.audit li{display:flex;flex-wrap:wrap;justify-content:space-between;gap:2px 10px;padding:8px 0;border-top:.5px solid var(--sep);font-size:15px}
+.audit li:first-child{border-top:0}
+.audit li span{color:var(--mute);font-size:13px}
+.vdays{display:grid;gap:10px}
+.vd h4{display:flex;justify-content:space-between;margin:0;font-size:16px}
+.vd h4 span{color:var(--mute);font-weight:600;font-size:14px}
+.vd ul,.vlist{list-style:none;margin:4px 0 0;padding:0}
+.vd li,.vlist li{display:flex;align-items:center;gap:8px;padding:4px 0;font-size:15px}
+.vd li i,.vlist li i{width:10px;height:10px;border-radius:50%;background:var(--c);flex:none}
+.vd li span,.vlist li span{margin-left:auto;color:var(--mute);white-space:nowrap;font-variant-numeric:tabular-nums}
+.diff{list-style:none;margin:0;padding:0}
+.diff li{padding:6px 0 6px 22px;position:relative;font-size:15px;border-top:.5px solid var(--sep)}
+.diff li:first-child{border-top:0}
+.diff li::before{position:absolute;left:2px;font-weight:800}
+.diff .add::before{content:"+";color:#1e9e4a}
+.diff .del::before{content:"–";color:var(--red)}
+.diff .chg::before{content:"~";color:var(--amb)}
+.calh{display:flex;align-items:center;justify-content:space-between;margin:4px 0 8px}
+.calh b{font-size:19px}
+.calh .ib{font-size:26px}
+.cal{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px}
+.cw{text-align:center;font-size:13px;color:var(--mute);font-weight:600}
+.cd{min-height:62px;border-radius:10px;background:var(--fill);padding:5px;display:flex;flex-direction:column;align-items:flex-start;gap:3px;text-align:left}
+.cd b{font-size:14px}
+.cd small{font-size:13px;color:var(--mute);margin-top:auto}
+.cd.out{opacity:.35}
+.cd.today b{color:var(--acc)}
+.cd.sel{outline:2px solid var(--acc)}
+.cd.draft .dots i{opacity:.45}
+.dots{display:flex;flex-wrap:wrap;gap:3px}
+.dots i{width:9px;height:9px;border-radius:50%;background:var(--c)}
+.pchips{display:flex;gap:8px;overflow-x:auto;padding-bottom:4px;scrollbar-width:none}
+.pchip{flex:none;display:flex;align-items:center;gap:6px;height:40px;padding:0 12px 0 4px;border-radius:20px;background:var(--card);border:1.5px solid transparent;font-weight:600;font-size:15px}
+.pchip .av{width:30px;height:30px;font-size:12.5px}
+.pchip.on{border-color:var(--c);background:color-mix(in srgb,var(--c) 12%,var(--card))}
+@media(max-width:640px){.cd{min-height:52px;padding:4px}.cd small{display:none}.dots i{width:7px;height:7px}}
 </style>
 </head>
 <body data-view="sched" data-side="map">
@@ -181,20 +266,21 @@ body[data-view=sched] #v-sched,body[data-view=map] #v-map,body[data-view=msgs] #
 
 <main class="main">
  <section id="v-sched" class="view" aria-label="Schedule">
-  <div class="lthead"><div><h1>Schedule</h1><p class="sub" id="sum"></p></div></div>
+  <div class="lthead"><div><h1>Schedule</h1><p class="sub" id="sum"></p></div><button class="syncb" id="syncBtn" data-s="off"><i></i><span>Local only</span></button></div>
   <h3 class="gh">Team</h3>
   <div class="card team">
    <div class="chips" id="emps"></div>
    <form id="addEmp" class="addrow"><input id="newEmp" placeholder="New employee name" aria-label="New employee name" autocomplete="off" enterkeyhint="done"><button class="btn" type="submit">Add</button></form>
   </div>
   <h3 class="gh">Week</h3>
+  <div class="card wkbar" id="wkbar" hidden></div>
   <div id="days"></div>
-  <div class="card list"><button class="lrow" id="sample">Load sample week</button><button class="lrow red" id="clear">Clear all shifts</button></div>
-  <p class="foot">Opens with sample names and shifts. Rename or remove them, or clear all shifts to start fresh. Your schedule is kept in this browser.</p>
+  <div class="card list" id="resetRow"><button class="lrow" id="sample">Load sample week</button><button class="lrow red" id="clear">Clear all shifts</button></div>
+  <p class="foot">Opens with sample names and shifts. Rename or remove them, or clear all shifts to start fresh. Your schedule is kept in this browser, and in the cloud when you sign in.</p>
  </section>
 
  <div class="side">
-  <div class="seg" role="tablist"><button data-side="map" aria-selected="true">Hours map</button><button data-side="msgs" aria-selected="false">Messages</button></div>
+  <div class="seg" role="tablist"><button data-side="map" aria-selected="true">Hours map</button><button data-side="msgs" aria-selected="false">Messages</button><button data-side="hist" aria-selected="false">History</button></div>
 
   <section id="v-map" class="view" aria-label="Hours map">
    <div class="lthead"><div><h2 class="lt">Hours map</h2><p class="sub">Who is working, hour by hour</p></div></div>
@@ -220,6 +306,12 @@ body[data-view=sched] #v-sched,body[data-view=map] #v-map,body[data-view=msgs] #
    <h3 class="gh">Ready to send</h3>
    <div id="cards"></div>
   </section>
+
+  <section id="v-hist" class="view" aria-label="History">
+   <div class="lthead"><div><h2 class="lt">History</h2><p class="sub">Saved weeks, versions and hours</p></div></div>
+   <div class="seg2" id="hseg" role="tablist"><button data-t="weeks" aria-selected="true">Weeks</button><button data-t="cal" aria-selected="false">Calendar</button><button data-t="people" aria-selected="false">People</button></div>
+   <div id="hbody"></div>
+  </section>
  </div>
 </main>
 
@@ -227,18 +319,24 @@ body[data-view=sched] #v-sched,body[data-view=map] #v-map,body[data-view=msgs] #
  <button data-v="sched" aria-selected="true"><svg width="26" height="26" viewBox="0 0 26 26" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="5" width="20" height="18" rx="4"/><path d="M3 10.5h20M8.5 2.5v5M17.5 2.5v5" stroke-linecap="round"/><circle cx="9" cy="16" r="1.6" fill="currentColor" stroke="none"/><circle cx="13" cy="16" r="1.6" fill="currentColor" stroke="none"/><circle cx="17" cy="16" r="1.6" fill="currentColor" stroke="none"/></svg>Schedule</button>
  <button data-v="map" aria-selected="false"><svg width="26" height="26" viewBox="0 0 26 26" fill="currentColor"><rect x="3" y="4" width="13" height="4.5" rx="2.2"/><rect x="8" y="10.8" width="15" height="4.5" rx="2.2"/><rect x="3" y="17.6" width="10" height="4.5" rx="2.2"/></svg>Hours map</button>
  <button data-v="msgs" aria-selected="false"><svg width="26" height="26" viewBox="0 0 26 26" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M13 3.5c5.8 0 10 3.7 10 8.3s-4.2 8.3-10 8.3c-1.2 0-2.4-.2-3.4-.5L4.5 22l1.3-4.2C4 16.3 3 14.2 3 11.8 3 7.2 7.2 3.5 13 3.5Z"/></svg>Messages</button>
+ <button data-v="hist" aria-selected="false"><svg width="26" height="26" viewBox="0 0 26 26" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4.5 13a8.5 8.5 0 1 0 2.5-6"/><path d="M4 3.5V8h4.5"/><path d="M13 8.5V13l3 2"/></svg>History</button>
 </nav>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
+<div class="modal" id="acct" role="dialog" aria-modal="true" aria-label="Account and sync"><div class="panel"><button class="xb close" data-a="close" aria-label="Close"><svg width="14" height="14" viewBox="0 0 14 14"><path d="M2 2l10 10M12 2 2 12" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button><div id="acctBody"></div></div></div>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
 
 <script>
 {
 const DAYS=['Monday','Tuesday','Wednesday','Thursday','Friday','Saturday','Sunday'];
 const COLORS=['#0a6cf0','#e5322d','#1e9e4a','#e07800','#9b45d0','#e0245e','#0891b2','#8b6b4a','#4f46e5','#64748b'];
 const KEY='weekly-shift-schedule-v1';
+// ---- Cloud settings (Supabase). The anon key is meant to be public:
+// Row Level Security in the database decides what each login may see.
+const SUPABASE_URL='';
+const SUPABASE_ANON_KEY='';
 const $=s=>document.querySelector(s);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-let uid=Date.now()%1000000;
-const nid=p=>p+'_'+(uid++).toString(36);
+const nid=p=>p+'_'+Date.now().toString(36)+Math.random().toString(36).slice(2,7);
 const pad=n=>String(n).padStart(2,'0');
 const iso=d=>`${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`;
 const parse=s=>{const a=String(s).split('-').map(Number);return new Date(a[0],a[1]-1,a[2])};
@@ -253,20 +351,20 @@ const initials=n=>String(n).trim().split(/\s+/).map(w=>w[0]||'').slice(0,2).join
 const TIMES=Array.from({length:96},(_,i)=>i*15);
 const PRESETS=[[600,1200],[540,1020],[600,900],[600,960],[720,1080],[720,1200],[780,1020],[840,1080],[960,1320]];
 const qkHTML=s=>PRESETS.map(([a,b])=>`<button type="button" class="qb${s.start===a&&s.end===b?' on':''}" data-a="pre" data-p="${a}-${b}">${fmt(a)} – ${fmt(b)}</button>`).join('');
-let state=null,hist=[],justShift=null,justEmp=null,lastMapW=0;
+let state=null,hist=[],justShift=null,justEmp=null,lastMapW=0,dirty=false;
 
 function sample(){
  const names=['John Doe','Maria Lopez','Ahmed Khan','Emily Chen'];
- const emps=names.map((name,i)=>({id:'e'+i,name,color:COLORS[i]}));
+ const emps=names.map((name,i)=>({id:nid('e'),name,color:COLORS[i]}));
  const plan=[[[0,10,16],[1,8,14],[2,14,22]],[[3,9,17],[0,12,18]],[[1,8,14],[2,14,22]],[[0,10,16],[3,9,17]],[[1,8,16],[0,10,16],[2,16,23]],[[3,10,18],[2,12,20]],[[0,11,17]]];
  const t=new Date();t.setDate(t.getDate()+1);
- return {week:iso(monday(t)),emps,days:plan.map(d=>d.map(([e,a,b])=>({id:nid('s'),emp:'e'+e,start:a*60,end:b*60}))),opts:{v:2,greet:true,dates:false,total:true,off:true,note:'Please reply to confirm. Thank you!'}};
+ return {week:iso(monday(t)),emps,days:plan.map(d=>d.map(([e,a,b])=>({id:nid('s'),emp:emps[e].id,start:a*60,end:b*60}))),opts:{v:2,greet:true,dates:false,total:true,off:true,note:'Please reply to confirm. Thank you!'}};
 }
 const valid=s=>!!(s&&typeof s.week==='string'&&Array.isArray(s.emps)&&Array.isArray(s.days)&&s.days.length===7&&s.days.every(Array.isArray)&&s.opts);
 function migrate(s){if(!(s.opts.v>=2)){s.opts.v=2;s.opts.dates=false;s.emps.forEach((e,i)=>e.color=COLORS[i%COLORS.length])}return s}
-function save(){try{localStorage.setItem(KEY,JSON.stringify(state))}catch(e){}}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(state))}catch(e){}if(dirty)scheduleSave()}
 function load(){try{const s=JSON.parse(localStorage.getItem(KEY));if(valid(s))return migrate(s)}catch(e){}return null}
-function commit(){hist.push(JSON.stringify(state));if(hist.length>60)hist.shift();$('#undo').disabled=false}
+function commit(){hist.push(JSON.stringify(state));if(hist.length>60)hist.shift();$('#undo').disabled=false;dirty=true}
 const emp=id=>state.emps.find(e=>e.id===id);
 const base=()=>parse(state.week);
 const dayDate=i=>{const b=base();return new Date(b.getFullYear(),b.getMonth(),b.getDate()+i)};
@@ -316,7 +414,7 @@ function axisHTML([lo,hi],w,step){
 function renderWeek(){$('#wkLabel').textContent=rangeNav();$('#wkDate').value=state.week;$('#msub').textContent=`Schedule from ${rangeLong()}`}
 
 function renderEmps(){
- $('#emps').innerHTML=state.emps.length?state.emps.map(e=>`<span class="chip${e.id===justEmp?' new':''}" data-e="${esc(e.id)}" style="--c:${esc(e.color)}"><span class="av">${esc(initials(e.name))}</span><span class="nm" data-v="${esc(e.name)}"><input id="n-${esc(e.id)}" size="1" value="${esc(e.name)}" aria-label="Employee name" autocomplete="off"></span><button class="xb" aria-label="Remove ${esc(e.name)}"><svg width="14" height="14" viewBox="0 0 14 14"><path d="M2 2l10 10M12 2 2 12" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button></span>`).join(''):'<span class="sub">No employees yet. Add the first one below.</span>';
+ $('#emps').innerHTML=state.emps.length?state.emps.map(e=>`<span class="chip${e.id===justEmp?' new':''}" data-e="${esc(e.id)}" style="--c:${esc(e.color)}"><span class="av">${esc(initials(e.name))}</span><span class="nm" data-v="${esc(e.name)}"><input id="n-${esc(e.id)}" size="1"${isLocked()?" readonly":""} value="${esc(e.name)}" aria-label="Employee name" autocomplete="off"></span><button class="xb" aria-label="Remove ${esc(e.name)}"><svg width="14" height="14" viewBox="0 0 14 14"><path d="M2 2l10 10M12 2 2 12" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button></span>`).join(''):'<span class="sub">No employees yet. Add the first one below.</span>';
  justEmp=null;
 }
 
@@ -324,8 +422,8 @@ function shiftHTML(s){
  const id=esc(s.id),e=emp(s.emp);
  return `<div class="shift${e?'':' unas'}${s.id===justShift?' new':''}" data-s="${id}" style="--c:${esc(colorOf(s.emp))}">
   <span class="av">${e?esc(initials(e.name)):'?'}</span>
-  <div class="who"><select class="emp" id="${id}-e" data-k="emp" aria-label="Employee">${eOpts(s.emp)}</select></div>
-  <div class="tm"><select class="tsel" id="${id}-a" data-k="start" aria-label="Start time">${tOpts(s.start)}</select><span class="dash">–</span><select class="tsel" id="${id}-b" data-k="end" aria-label="End time">${tOpts(s.end)}</select><span class="hrs">${hrs(dur(s))}</span></div>
+  <div class="who"><select class="emp" id="${id}-e" data-k="emp" aria-label="Employee"${isLocked()?" disabled":""}>${eOpts(s.emp)}</select></div>
+  <div class="tm"><select class="tsel" id="${id}-a" data-k="start" aria-label="Start time"${isLocked()?" disabled":""}>${tOpts(s.start)}</select><span class="dash">–</span><select class="tsel" id="${id}-b" data-k="end" aria-label="End time"${isLocked()?" disabled":""}>${tOpts(s.end)}</select><span class="hrs">${hrs(dur(s))}</span></div>
   <div class="qk" aria-label="Quick hours">${qkHTML(s)}</div>
   <button class="xb del" data-a="rm" aria-label="Remove shift"><svg width="14" height="14" viewBox="0 0 14 14"><path d="M2 2l10 10M12 2 2 12" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button></div>`;
 }
@@ -455,7 +553,7 @@ function renderMap(force){
  $('#byEmp').innerHTML=infos.length?infos.sort((a,b)=>b[1].tot-a[1].tot).map(([e,f])=>`<div class="erow" style="--c:${esc(e.color)}"><div class="etop"><span class="av">${esc(initials(e.name))}</span><b>${esc(e.name)}</b><span class="eh">${hrs(f.tot)}</span></div><div class="ebar">${f.per.map((m,i)=>m?`<i style="width:${m/mt*100}%" title="${DAYS[i]}: ${hrs(m)}"></i>`:'').join('')}</div><div class="edays">${f.on.some(Boolean)?DAYS.filter((d,i)=>f.on[i]).map(d=>d.slice(0,3)).join(', '):'Not scheduled'}</div></div>`).join(''):'<p class="sub">No employees yet.</p>';
 }
 
-function renderAll(){renderWeek();renderEmps();renderDays();renderCards();renderMap(true);save()}
+function renderAll(){renderCloud();renderWeek();renderEmps();renderDays();renderCards();renderMap(true);save()}
 function refresh(){refreshMeta();renderCards();renderMap(true);save()}
 
 let toastT;
@@ -473,6 +571,7 @@ $('#days').addEventListener('change',e=>{
  if(!row||!day)return;
  const i=+day.dataset.d,s=state.days[i].find(x=>x.id===row.dataset.s);
  if(!s)return;
+ if(guard()){renderDays();return}
  commit();
  const k=t.dataset.k;
  s[k]=k==='emp'?t.value:+t.value;
@@ -489,6 +588,7 @@ $('#days').addEventListener('change',e=>{
 $('#days').addEventListener('click',e=>{
  const b=e.target.closest('button[data-a]');if(!b)return;
  const i=+b.closest('.day').dataset.d,a=b.dataset.a;
+ if(guard())return;
  if(a==='pre'){
   const row=b.closest('.shift'),s=state.days[i].find(x=>x.id===row.dataset.s);if(!s)return;
   const [st,en]=b.dataset.p.split('-').map(Number);
@@ -517,13 +617,14 @@ $('#emps').addEventListener('change',e=>{
  const c=e.target.closest('.chip');if(!c)return;
  const em=emp(c.dataset.e),v=e.target.value.trim();
  if(!em)return;
- if(!v){e.target.value=em.name;return}
+ if(!v||guard()){e.target.value=em.name;return}
  commit();em.name=v;c.querySelector('.av').textContent=initials(v);renderDays();renderCards();renderMap(true);save();
 });
 $('#emps').addEventListener('input',e=>{const n=e.target.closest('.nm');if(n)n.dataset.v=e.target.value});
 $('#emps').addEventListener('click',e=>{
- const b=e.target.closest('button.xb');if(!b)return;
+ const b=e.target.closest('button.xb');if(!b||guard())return;
  const id=b.closest('.chip').dataset.e,em=emp(id);
+ if(ready())sb.rpc('remove_employee',{p_client_id:id}).then(({error})=>{if(error)netOrErr(error)});
  commit();
  const n=state.days.reduce((a,d)=>a+d.filter(s=>s.emp===id).length,0);
  state.emps=state.emps.filter(x=>x.id!==id);
@@ -532,6 +633,7 @@ $('#emps').addEventListener('click',e=>{
 });
 $('#addEmp').addEventListener('submit',e=>{
  e.preventDefault();
+ if(guard())return;
  const v=$('#newEmp').value.trim();if(!v)return;
  commit();
  const used=new Set(state.emps.map(x=>x.color));
@@ -540,14 +642,18 @@ $('#addEmp').addEventListener('submit',e=>{
  $('#newEmp').value='';renderAll();toast(`Added ${v}`);
 });
 
-const setWeek=d=>{commit();state.week=iso(monday(d));renderAll()};
+const setWeek=async d=>{
+ const ws=iso(monday(d));if(ws===state.week)return;
+ if(ready()){if(dirty)await uploadNow();state.week=ws;wk={open:null,fin:null,versions:[]};hist=[];renderAll();await loadWeek();return}
+ commit();state.week=ws;renderAll();
+};
 $('#wkDate').addEventListener('change',e=>{if(e.target.value)setWeek(parse(e.target.value))});
 $('#wkBtn').addEventListener('click',()=>{const i=$('#wkDate');try{i.showPicker()}catch(err){i.focus()}});
 $('#prevWk').addEventListener('click',()=>{const b=base();setWeek(new Date(b.getFullYear(),b.getMonth(),b.getDate()-7))});
 $('#nextWk').addEventListener('click',()=>{const b=base();setWeek(new Date(b.getFullYear(),b.getMonth(),b.getDate()+7))});
 
-['greet','dates','total','off'].forEach(k=>$('#o-'+k).addEventListener('change',e=>{commit();state.opts[k]=e.target.checked;renderCards();save()}));
-$('#o-note').addEventListener('input',e=>{state.opts.note=e.target.value;renderCards();save()});
+['greet','dates','total','off'].forEach(k=>$('#o-'+k).addEventListener('change',e=>{if(isLocked()){state.opts[k]=e.target.checked;renderCards();return}commit();state.opts[k]=e.target.checked;renderCards();save()}));
+$('#o-note').addEventListener('input',e=>{state.opts.note=e.target.value;if(!isLocked())dirty=true;renderCards();save()});
 
 $('#cards').addEventListener('click',e=>{
  const b=e.target.closest('button[data-copy]');if(!b)return;
@@ -556,18 +662,19 @@ $('#cards').addEventListener('click',e=>{
 });
 $('#copyAll').addEventListener('click',()=>copy(state.emps.map(e=>(state.opts.greet?'':e.name+'\n')+msg(e)).join('\n\n----------\n\n'),'all messages',null));
 
-const undo=()=>{if(!hist.length)return;state=JSON.parse(hist.pop());renderAll();$('#undo').disabled=!hist.length;toast('Undone')};
+const undo=()=>{if(!hist.length||isLocked())return;state=JSON.parse(hist.pop());renderAll();$('#undo').disabled=!hist.length;toast('Undone')};
 $('#undo').addEventListener('click',undo);
 document.addEventListener('keydown',e=>{
  if((e.ctrlKey||e.metaKey)&&!e.shiftKey&&e.key.toLowerCase()==='z'&&!/INPUT|TEXTAREA/.test(document.activeElement?.tagName||'')){e.preventDefault();undo()}
 });
 $('#clear').addEventListener('click',e=>{
+ if(guard())return;
  const b=e.currentTarget;
  if(b.dataset.armed){commit();state.days=state.days.map(()=>[]);delete b.dataset.armed;b.textContent='Clear all shifts';renderAll();toast('All shifts cleared. Undo to restore.');return}
  b.dataset.armed='1';b.textContent='Tap again to clear every shift';
  setTimeout(()=>{delete b.dataset.armed;b.textContent='Clear all shifts'},3000);
 });
-$('#sample').addEventListener('click',()=>{commit();const w=state.week;state=sample();state.week=w;renderAll();toast('Sample week loaded')});
+$('#sample').addEventListener('click',()=>{if(guard())return;commit();const w=state.week;state=sample();state.week=w;renderAll();toast('Sample week loaded')});
 
 function setView(v){
  document.body.dataset.view=v;
@@ -575,11 +682,13 @@ function setView(v){
  if(v!=='sched'&&matchMedia('(min-width:1000px)').matches===false)setSide(v,true);
  window.scrollTo(0,0);
  if(v==='sched')refreshMeta();
+ if(v==='hist')loadHistory();
  renderMap(true);
 }
 function setSide(v,quiet){
  document.body.dataset.side=v;
  document.querySelectorAll('.seg button').forEach(b=>b.setAttribute('aria-selected',b.dataset.side===v));
+ if(v==='hist')loadHistory();
  if(!quiet)renderMap(true);
 }
 document.querySelector('.tabbar').addEventListener('click',e=>{const b=e.target.closest('button[data-v]');if(b)setView(b.dataset.v)});
@@ -591,8 +700,422 @@ let lastSchedW=0;
 const schedRO=new ResizeObserver(()=>{const w=$('#days').clientWidth;if(w&&w!==lastSchedW){lastSchedW=w;requestAnimationFrame(refreshMeta)}});
 schedRO.observe($('#days'));
 
+// ===================== Cloud (Supabase) =====================
+// Everything below is optional: with no URL/key, or when signed out or
+// offline, the app keeps working from this browser's storage as before.
+let sb=null,user=null,isAdmin=false,profile=null,cloudMsg='',saveTimer=null,saving=null,againAfter=false,conflict=false,lastSync=null,booted=false;
+let wk={open:null,fin:null,versions:[]};
+let empUuid=new Map();            // cloud employee uuid -> app id (client_id)
+let H=null;                       // history cache
+const hv={tab:'weeks',week:null,ver:null,month:null,day:null,emp:null};
+const ready=()=>!!(sb&&user&&isAdmin);
+const isLocked=()=>ready()&&!!wk.fin&&!wk.open;
+const guard=()=>{if(!isLocked())return false;toast('This week is finalized. Tap “New revision” to edit.');return true};
+const fmtWhen=ts=>ts?new Date(ts).toLocaleString('en-US',{month:'short',day:'numeric',hour:'numeric',minute:'2-digit'}):'';
+const fmtTime=d=>d.toLocaleTimeString('en-US',{hour:'numeric',minute:'2-digit'});
+const SETTINGS=['greet','dates','total','off','note'];
+const pickOpts=o=>Object.fromEntries(SETTINGS.map(k=>[k,o[k]]));
+const statusLabel={draft:'Draft',finalized:'Finalized',revised:'Revision',archived:'Archived'};
+const weekRange=ws=>{const a=parse(ws),b=new Date(a.getFullYear(),a.getMonth(),a.getDate()+6);return a.getMonth()===b.getMonth()?`${MS(a)} ${a.getDate()} – ${b.getDate()}, ${b.getFullYear()}`:`${MS(a)} ${a.getDate()} – ${MS(b)} ${b.getDate()}, ${b.getFullYear()}`};
+
+function setSync(kind,text){cloudMsg=text;const b=$('#syncBtn');if(!b)return;b.dataset.s=kind;b.querySelector('span').textContent=text}
+function friendly(err){
+ const m=String(err?.message||err||'');
+ if(/SAVE_CONFLICT/.test(m))return 'This week was changed on another device.';
+ if(/WEEK_FINALIZED/.test(m))return 'This week is finalized. Create a new revision to edit it.';
+ if(/NOTHING_TO_FINALIZE/.test(m))return 'There is no draft to finalize yet.';
+ if(/Failed to fetch|NetworkError|network|Load failed/i.test(m))return 'No connection. Your changes are kept on this device.';
+ if(/Invalid login/i.test(m))return 'Wrong email or password.';
+ if(/Email not confirmed/i.test(m))return 'Please confirm your email first (check your inbox).';
+ return m.replace(/^[A-Z_]+: /,'');
+}
+const isNet=err=>/Failed to fetch|NetworkError|network|Load failed/i.test(String(err?.message||err||''));
+
+function initCloud(){
+ if(!SUPABASE_URL||!SUPABASE_ANON_KEY||!window.supabase){setSync('off','Local only');renderCloud();return}
+ sb=window.supabase.createClient(SUPABASE_URL,SUPABASE_ANON_KEY,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}});
+ setSync('off','Sign in');
+ sb.auth.onAuthStateChange((ev,session)=>{
+  // Supabase asks us not to await other calls inside this callback, so defer them.
+  const was=user?.id;user=session?.user||null;
+  if(ev==='PASSWORD_RECOVERY'){setTimeout(()=>openAcct('recover'),0);return}
+  if(user&&user.id!==was)setTimeout(afterSignIn,0);
+  if(!user&&was){isAdmin=false;profile=null;wk={open:null,fin:null,versions:[]};H=null;setSync('off','Sign in');renderAll()}
+ });
+ addEventListener('online',()=>{if(ready()&&dirty)uploadNow()});
+ document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&ready()&&!dirty&&!saving&&!conflict)refreshFromCloud()});
+}
+
+async function afterSignIn(){
+ setSync('busy','Connecting…');
+ const {data:prof,error}=await sb.from('profiles').select('role,display_name').eq('id',user.id).maybeSingle();
+ if(error){setSync('err',friendly(error));return}
+ profile=prof;isAdmin=prof?.role==='admin';
+ if(!isAdmin){setSync('warn','Not an admin');renderAll();openAcct();return}
+ const [e,w]=await Promise.all([sb.from('employees').select('id',{count:'exact',head:true}),sb.from('weeks').select('id',{count:'exact',head:true})]);
+ if(e.error||w.error){setSync('err',friendly(e.error||w.error));return}
+ if(!e.count&&!w.count&&(state.emps.length||state.days.some(d=>d.length))){renderAll();openAcct('migrate');setSync('warn','Not uploaded yet');return}
+ await refreshFromCloud(true);
+}
+
+// Pull employees + the current week from the cloud into the planner.
+async function refreshFromCloud(first){
+ try{localStorage.setItem(KEY+'-backup',JSON.stringify(state))}catch(e){}
+ const {data,error}=await sb.from('employees').select('id,client_id,name,color,active').order('created_at');
+ if(error){netOrErr(error);return}
+ empUuid=new Map(data.map(e=>[e.id,e.client_id]));
+ const act=data.filter(e=>e.active);
+ if(act.length||first)state.emps=act.map(e=>({id:e.client_id,name:e.name,color:e.color}));
+ await loadWeek();
+}
+
+async function loadWeek(){
+ if(!ready())return;
+ const ws=state.week;setSync('busy','Loading…');
+ const {data,error}=await sb.from('weeks')
+  .select('id,week_start,schedule_versions(id,version_no,status,updated_at,finalized_at,note,based_on,settings,shifts(employee_id,day_index,start_min,end_min,position))')
+  .eq('week_start',ws).maybeSingle();
+ if(ws!==state.week)return;
+ if(error){netOrErr(error);return}
+ const vs=data?.schedule_versions||[];
+ wk={open:vs.find(v=>v.status==='draft'||v.status==='revised')||null,fin:vs.find(v=>v.status==='finalized')||null,versions:vs};
+ const v=wk.open||wk.fin;
+ if(v){
+  state.days=daysFrom(v.shifts);
+  if(v.settings&&Object.keys(v.settings).length)SETTINGS.forEach(k=>{if(k in v.settings)state.opts[k]=v.settings[k]});
+  hist=[];$('#undo').disabled=true;
+ }
+ dirty=false;conflict=false;lastSync=new Date();
+ renderAll();setSync('ok',v?`Synced ${fmtTime(lastSync)}`:'Synced');
+}
+
+function daysFrom(shifts){
+ const days=DAYS.map(()=>[]);
+ [...(shifts||[])].sort((a,b)=>a.position-b.position).forEach(s=>{
+  const cid=empUuid.get(s.employee_id);
+  days[s.day_index].push({id:nid('s'),emp:cid&&emp(cid)?cid:'',start:s.start_min,end:s.end_min});
+ });
+ return days;
+}
+
+function scheduleSave(){if(!ready()||isLocked()||conflict)return;clearTimeout(saveTimer);setSync('busy','Saving…');saveTimer=setTimeout(uploadNow,1200)}
+async function uploadNow(){
+ if(!ready()||isLocked()||conflict)return;
+ clearTimeout(saveTimer);
+ if(saving){againAfter=true;return saving}
+ dirty=false;setSync('busy','Saving…');
+ const ws=state.week;
+ const payload={
+  p_week_start:ws,
+  p_employees:state.emps.map(e=>({client_id:e.id,name:e.name,color:e.color})),
+  p_shifts:state.days.flatMap((d,i)=>d.map(s=>({emp:s.emp||null,day:i,start:s.start,end:s.end}))),
+  p_settings:pickOpts(state.opts),
+  p_expected_updated_at:wk.open?.updated_at||null};
+ saving=sb.rpc('save_week',payload).then(({data,error})=>{
+  saving=null;
+  if(error){dirty=true;handleSaveErr(error);return}
+  if(ws===state.week){
+   const isNew=!wk.open||wk.open.id!==data.id;
+   wk.open=data;if(isNew){wk.versions=[...wk.versions.filter(v=>v.id!==data.id),data]}
+   lastSync=new Date();setSync('ok',`Saved ${fmtTime(lastSync)}`);H=null;
+   if(isNew)renderCloud();else renderWkbar();
+  }
+  if(againAfter||dirty){againAfter=false;scheduleSave()}
+ });
+ return saving;
+}
+function handleSaveErr(error){
+ const m=String(error.message||'');
+ if(/SAVE_CONFLICT/.test(m)){conflict=true;setSync('err','Changed elsewhere');renderWkbar();return}
+ if(/WEEK_FINALIZED/.test(m)){toast(friendly(error));loadWeek();return}
+ netOrErr(error);
+}
+function netOrErr(error){
+ if(isNet(error)){setSync('warn','Offline · saved here');setTimeout(()=>{if(ready()&&dirty)uploadNow()},30000)}
+ else{setSync('err','Sync error');toast(friendly(error))}
+}
+
+async function rpc(name,args,ok){
+ setSync('busy','Working…');
+ const {data,error}=await sb.rpc(name,args);
+ if(error){netOrErr(error);toast(friendly(error));return null}
+ H=null;if(ok)toast(ok);return data===null||data===undefined||data===''?true:data;  // void functions return nothing
+}
+async function finalizeWeek(){
+ if(dirty||!wk.open){dirty=true;await uploadNow();if(dirty||!wk.open)return}
+ if(await rpc('finalize_week',{p_week_start:state.week},'Week finalized and locked'))await loadWeek();
+}
+async function newRevision(){if(await rpc('new_revision',{p_week_start:state.week},'New revision ready to edit'))await loadWeek()}
+async function discardRevision(){if(await rpc('discard_draft',{p_week_start:state.week},'Revision discarded'))await loadWeek()}
+
+// ---------- schedule tab: status bar + sync button ----------
+function renderCloud(){
+ document.body.classList.toggle('locked',isLocked());
+ document.body.classList.toggle('cloud',ready());
+ $('#undo').disabled=isLocked()||!hist.length;
+ renderWkbar();
+}
+function renderWkbar(){
+ const el=$('#wkbar');if(!el)return;
+ if(!ready()){el.hidden=true;return}
+ el.hidden=false;
+ const v=wk.open||wk.fin;
+ let chip,line,btns;
+ if(conflict){
+  chip='<span class="stc revised">Needs attention</span>';
+  line='This week was changed on another device. Load the latest version to continue (your last changes here are kept in a backup).';
+  btns='<button class="btn sm" data-w="reload">Load latest</button>';
+ }else if(isLocked()){
+  chip=`<span class="stc finalized">Finalized v${wk.fin.version_no}</span>`;
+  line=`Locked ${fmtWhen(wk.fin.finalized_at)}. Older versions stay in History.`;
+  btns='<button class="btn sm" data-w="rev">New revision</button>';
+ }else if(wk.open){
+  const r=wk.open.status==='revised';
+  chip=`<span class="stc ${wk.open.status}">${r?'Revision':'Draft'} v${wk.open.version_no}</span>`;
+  line=r?`Editing a copy of v${wk.fin?.version_no??'?'}. Saves automatically; finalize to replace it.`:'Saves automatically as you edit.';
+  btns=(r?'<button class="btn sm ghost" data-w="discard">Discard</button>':'')+`<button class="btn sm" data-w="fin">Finalize v${wk.open.version_no}</button>`;
+ }else{
+  chip='<span class="stc">Not saved yet</span>';
+  line='Your first change saves a draft for this week.';
+  btns='<button class="btn sm" data-w="fin">Finalize</button>';
+ }
+ el.innerHTML=`<div class="st">${chip}<span>${esc(line)}</span></div><div class="wb">${btns}</div>`;
+}
+
+// ---------- account sheet ----------
+function openAcct(mode){
+ const m=$('#acct'),b=$('#acctBody');
+ let h='';
+ if(!SUPABASE_URL||!SUPABASE_ANON_KEY){
+  h=`<h2>Cloud sync</h2><p>Cloud sync isn't connected yet. Everything is saved in this browser.</p><p class="sub">To turn it on, add your Supabase Project URL and anon key at the top of the app's code (see docs/DATABASE.md).</p>`;
+ }else if(!window.supabase){
+  h=`<h2>Cloud sync</h2><p>The sync library couldn't load (no connection?). Your schedule is still saved on this device.</p>`;
+ }else if(mode==='recover'){
+  h=`<h2>Set a new password</h2><form id="fRecover"><label class="field">New password<input id="nPass" type="password" autocomplete="new-password" minlength="8" required></label><button class="btn wide" type="submit">Save password</button></form><p class="err" id="aErr"></p>`;
+ }else if(!user){
+  h=`<h2>Sign in</h2><p class="sub">Sign in to save weeks to the cloud, use them on any device, and see history.</p>
+  <form id="fSign"><label class="field">Email<input id="aEmail" type="email" autocomplete="email" required></label>
+  <label class="field">Password<input id="aPass" type="password" autocomplete="current-password" minlength="8" required></label>
+  <button class="btn wide" type="submit">Sign in</button></form>
+  <div class="row2"><button class="lnk" data-a="signup">Create account</button><button class="lnk" data-a="forgot">Forgot password?</button></div>
+  <button class="btn wide ghost" data-a="google">Continue with Google</button>
+  <p class="err" id="aErr"></p>`;
+ }else if(mode==='migrate'){
+  const n=state.days.flat().length;
+  h=`<h2>Upload this device's schedule?</h2><p>Your cloud account is empty. Upload what's on this device (${state.emps.length} ${state.emps.length===1?'employee':'employees'}, ${n} ${n===1?'shift':'shifts'} for ${weekRange(state.week)}) as your first draft?</p><p class="sub">A copy stays on this device either way.</p>
+  <button class="btn wide" data-a="migrate">Upload</button><button class="btn wide ghost" data-a="nomigrate">Start with an empty cloud</button>`;
+ }else if(!isAdmin){
+  h=`<h2>Signed in</h2><p><b>${esc(user.email||'')}</b></p><p>This account isn't an admin yet, so it can't save or view schedules. If this is your account, promote it once in Supabase (SQL Editor):</p><pre>update public.profiles set role = 'admin'
+where id = (select id from auth.users
+            where email = '${esc(user.email||'')}');</pre><p class="sub">Then reload this page.</p><button class="btn wide ghost" data-a="out">Sign out</button>`;
+ }else{
+  h=`<h2>Cloud sync</h2><p><b>${esc(user.email||'')}</b> · Admin</p><p class="sub">${esc(cloudMsg)}${lastSync?` · last sync ${fmtTime(lastSync)}`:''}</p>
+  <button class="btn wide" data-a="sync">Sync now</button><button class="btn wide ghost" data-a="backup">Restore this device's pre-sync copy</button><button class="btn wide ghost danger" data-a="out">Sign out</button>
+  <p class="sub">Signing out keeps a copy on this device. Saved weeks stay in the cloud.</p>`;
+ }
+ b.innerHTML=h;m.classList.add('on');
+ b.querySelector('input')?.focus({preventScroll:true});
+}
+function closeAcct(){$('#acct').classList.remove('on')}
+function aErr(t){const e=$('#aErr');if(e)e.textContent=t||''}
+
+// ---------- History ----------
+async function loadHistory(force){
+ if(!ready()){renderHist();return}
+ if(H&&!force){renderHist();return}
+ $('#hbody').innerHTML='<p class="sub">Loading saved schedules…</p>';
+ const [w,e,a,x]=await Promise.all([
+  sb.from('weeks').select('id,week_start,schedule_versions(id,version_no,status,created_at,updated_at,finalized_at,note,based_on,shifts(employee_id,day_index,start_min,end_min,position))').order('week_start',{ascending:false}),
+  sb.from('employees').select('id,client_id,name,color,active').order('created_at'),
+  sb.from('audit_log').select('action,week_start,changed_at,table_name').order('id',{ascending:false}).limit(300),
+  sb.from('employee_week_hours').select('*').order('week_start',{ascending:false})]);
+ const err=w.error||e.error||a.error||x.error;
+ if(err){$('#hbody').innerHTML=`<p class="warn">${esc(friendly(err))}</p>`;return}
+ H={weeks:w.data.map(r=>({id:r.id,ws:r.week_start,versions:(r.schedule_versions||[]).sort((p,q)=>q.version_no-p.version_no)})),
+    emps:new Map(e.data.map(r=>[r.id,r])),audit:a.data||[],ewh:x.data||[]};
+ renderHist();
+}
+const official=w=>w.versions.find(v=>v.status==='finalized')||w.versions.find(v=>v.status==='draft'||v.status==='revised')||w.versions[0];
+const hEmp=id=>H.emps.get(id);
+const shiftsHours=sh=>sh.reduce((a,s)=>a+dur({start:s.start_min,end:s.end_min}),0);
+const stc=v=>`<span class="stc ${v.status}">${statusLabel[v.status]} v${v.version_no}</span>`;
+
+function renderHist(){
+ const el=$('#hbody');
+ if(!sb){el.innerHTML='<div class="card pad"><p>Cloud sync isn\'t connected yet, so there is no saved history. Everything you plan is kept in this browser.</p></div>';return}
+ if(!user){el.innerHTML='<div class="card pad"><p>Sign in to see every week you\'ve saved, a month calendar and each person\'s hours.</p><button class="btn" data-h="signin">Sign in</button></div>';return}
+ if(!isAdmin){el.innerHTML='<div class="card pad"><p>This account isn\'t an admin yet.</p><button class="btn" data-h="signin">Details</button></div>';return}
+ if(!H){loadHistory();return}
+ document.querySelectorAll('#hseg button').forEach(b=>b.setAttribute('aria-selected',b.dataset.t===hv.tab));
+ if(hv.tab==='weeks')el.innerHTML=hv.week?weekDetail():weekList();
+ else if(hv.tab==='cal')el.innerHTML=calendar();
+ else el.innerHTML=people();
+}
+
+function weekList(){
+ if(!H.weeks.length)return '<div class="card pad"><p>No saved weeks yet. Edit the schedule and it saves a draft here automatically.</p></div>';
+ const rows=H.weeks.map(w=>{
+  const v=official(w);if(!v)return '';
+  const sh=v.shifts||[],ppl=new Set(sh.map(s=>s.employee_id).filter(Boolean)).size;
+  return `<button class="wrow" data-h="week" data-id="${esc(w.id)}"><span class="wt">${weekRange(w.ws)}</span>${stc(v)}<span class="wm">${hrs(shiftsHours(sh))} · ${sh.length} ${sh.length===1?'shift':'shifts'} · ${ppl} ${ppl===1?'person':'people'} · ${w.versions.length} ${w.versions.length===1?'version':'versions'}</span></button>`;
+ }).join('');
+ const act=H.audit.slice(0,8).map(a=>`<li><b>${esc(a.action)}</b>${a.week_start?` · ${weekRange(a.week_start)}`:''}<span>${fmtWhen(a.changed_at)}</span></li>`).join('');
+ return `<div class="card list">${rows}</div><div class="hact"><button class="btn sm ghost" data-h="csvAll">Export all (CSV)</button><button class="btn sm ghost" data-h="reload">Refresh</button></div>
+ <h3 class="gh">Recent activity</h3><div class="card pad"><ul class="audit">${act||'<li>No activity yet.</li>'}</ul></div>`;
+}
+
+function verDays(v){
+ const by=DAYS.map(()=>[]);(v.shifts||[]).forEach(s=>by[s.day_index].push(s));
+ return by.map((sh,i)=>{
+  sh.sort((a,b)=>a.start_min-b.start_min);
+  const items=sh.map(s=>{const e=hEmp(s.employee_id);return `<li style="--c:${esc(e?.color||'#8e8e93')}"><i></i><b>${esc(e?e.name:'Unassigned')}${e&&!e.active?' (removed)':''}</b><span>${fmt(s.start_min)} – ${fmt(s.end_min)}</span></li>`}).join('');
+  return `<div class="vd"><h4>${DAYS[i]}<span>${sh.length?hrs(shiftsHours(sh)):'Off'}</span></h4>${items?`<ul>${items}</ul>`:''}</div>`;
+ }).join('');
+}
+function diff(a,b){ // what changed from version a to version b
+ const key=s=>`${s.day_index}|${s.employee_id||''}`,txt=s=>`${fmt(s.start_min)} – ${fmt(s.end_min)}`;
+ const g=v=>{const m=new Map();(v?.shifts||[]).forEach(s=>{const k=key(s);if(!m.has(k))m.set(k,[]);m.get(k).push(txt(s))});return m};
+ const A=g(a),B=g(b),out=[];
+ new Set([...A.keys(),...B.keys()]).forEach(k=>{
+  const [d,eid]=k.split('|'),e=hEmp(eid),who=`${DAYS[d]} · ${e?e.name:'Unassigned'}`;
+  const x=(A.get(k)||[]).filter(t=>!(B.get(k)||[]).includes(t)),y=(B.get(k)||[]).filter(t=>!(A.get(k)||[]).includes(t));
+  if(x.length===1&&y.length===1)out.push([+d,'chg',`${who}: ${x[0]} → ${y[0]}`]);
+  else{x.forEach(t=>out.push([+d,'del',`${who}: removed ${t}`]));y.forEach(t=>out.push([+d,'add',`${who}: added ${t}`]))}
+ });
+ return out.sort((p,q)=>p[0]-q[0]);
+}
+function weekDetail(){
+ const w=H.weeks.find(x=>x.id===hv.week);if(!w){hv.week=null;return weekList()}
+ const v=w.versions.find(x=>x.id===hv.ver)||official(w);hv.ver=v.id;
+ const prev=w.versions.find(x=>x.id===v.based_on)||w.versions.find(x=>x.version_no===v.version_no-1);
+ const vlist=w.versions.map(x=>`<button class="vrow${x.id===v.id?' on':''}" data-h="ver" data-id="${esc(x.id)}">${stc(x)}<span>${x.status==='finalized'||x.status==='archived'?'Finalized '+fmtWhen(x.finalized_at):'Edited '+fmtWhen(x.updated_at)}${x.note?' · '+esc(x.note):''}</span></button>`).join('');
+ const d=prev?diff(prev,v):[];
+ const ch=prev?`<h3 class="gh">Changes from v${prev.version_no}</h3><div class="card pad">${d.length?`<ul class="diff">${d.map(([_,k,t])=>`<li class="${k}">${esc(t)}</li>`).join('')}</ul>`:'<p class="sub">No shift changes.</p>'}</div>`:'';
+ const editable=v.status==='draft'||v.status==='revised';
+ const audit=H.audit.filter(a=>a.week_start===w.ws).map(a=>`<li><b>${esc(a.action)}</b><span>${fmtWhen(a.changed_at)}</span></li>`).join('');
+ return `<button class="tbtn" data-h="back">‹ All weeks</button>
+ <div class="lthead"><div><h2 class="lt" style="font-size:26px">${weekRange(w.ws)}</h2><p class="sub">${hrs(shiftsHours(v.shifts||[]))} · ${(v.shifts||[]).length} shifts</p></div></div>
+ <h3 class="gh">Versions</h3><div class="card list">${vlist}</div>
+ <div class="hact">${w.ws===state.week?'':`<button class="btn sm" data-h="open">Open this week</button>`}<button class="btn sm ghost" data-h="copy">Copy into planner (${weekRange(state.week)})</button>${!editable?`<button class="btn sm ghost" data-h="restore">Restore as new revision</button>`:''}<button class="btn sm ghost" data-h="csv">Export CSV</button></div>
+ <h3 class="gh">Version ${v.version_no} schedule</h3><div class="card pad vdays">${verDays(v)}</div>${ch}
+ <h3 class="gh">Audit trail</h3><div class="card pad"><ul class="audit">${audit||'<li>No events.</li>'}</ul></div>`;
+}
+
+function calendar(){
+ const m=hv.month||(hv.month=new Date(base().getFullYear(),base().getMonth(),1));
+ const first=new Date(m.getFullYear(),m.getMonth(),1),start=monday(first),today=iso(new Date());
+ const byWeek=new Map(H.weeks.map(w=>[w.ws,official(w)]));
+ let cells='';
+ for(let k=0;k<42;k++){
+  const d=new Date(start.getFullYear(),start.getMonth(),start.getDate()+k),ds=iso(d);
+  if(k>=35&&d.getMonth()!==m.getMonth())break;
+  const v=byWeek.get(iso(monday(d))),di=(d.getDay()+6)%7,sh=(v?.shifts||[]).filter(s=>s.day_index===di);
+  const ids=[...new Set(sh.map(s=>s.employee_id))];
+  cells+=`<button class="cd${d.getMonth()!==m.getMonth()?' out':''}${ds===today?' today':''}${hv.day===ds?' sel':''}${v&&v.status!=='finalized'?' draft':''}" data-h="day" data-d="${ds}"><b>${d.getDate()}</b><span class="dots">${ids.slice(0,6).map(id=>`<i style="--c:${esc(hEmp(id)?.color||'#8e8e93')}"></i>`).join('')}</span>${sh.length?`<small>${hrs(shiftsHours(sh)).replace(' hrs','h').replace(' hr','h')}</small>`:''}</button>`;
+ }
+ let detail='';
+ if(hv.day){
+  const d=parse(hv.day),v=byWeek.get(iso(monday(d))),di=(d.getDay()+6)%7,sh=(v?.shifts||[]).filter(s=>s.day_index===di).sort((a,b)=>a.start_min-b.start_min);
+  detail=`<h3 class="gh">${DAYS[di]}, ${MON(d)} ${d.getDate()}${v?' '+stc(v):''}</h3><div class="card pad"><ul class="vlist">${sh.map(s=>{const e=hEmp(s.employee_id);return `<li style="--c:${esc(e?.color||'#8e8e93')}"><i></i><b>${esc(e?e.name:'Unassigned')}</b><span>${fmt(s.start_min)} – ${fmt(s.end_min)} · ${hrs(dur({start:s.start_min,end:s.end_min}))}</span></li>`}).join('')||'<li>No shifts saved for this day.</li>'}</ul></div>`;
+ }
+ return `<div class="calh"><button class="ib" data-h="mprev" aria-label="Previous month">‹</button><b>${MON(m)} ${m.getFullYear()}</b><button class="ib" data-h="mnext" aria-label="Next month">›</button></div>
+ <div class="card pad"><div class="cal">${['M','T','W','T','F','S','S'].map(x=>`<span class="cw">${x}</span>`).join('')}${cells}</div><p class="sub" style="margin:10px 0 0">Dots show who works each day. Faded days come from a draft, not a finalized week.</p></div>${detail}`;
+}
+
+function people(){
+ const all=[...H.emps.values()].sort((a,b)=>(b.active-a.active)||a.name.localeCompare(b.name));
+ if(!all.length)return '<div class="card pad"><p>No employees saved yet.</p></div>';
+ const sel=hv.emp&&H.emps.get(hv.emp)?hv.emp:(hv.emp=all[0].id);
+ const chips=all.map(e=>`<button class="pchip${e.id===sel?' on':''}" data-h="emp" data-id="${esc(e.id)}" style="--c:${esc(e.color)}"><span class="av">${esc(initials(e.name))}</span>${esc(e.name)}${e.active?'':' (removed)'}</button>`).join('');
+ const rows=H.ewh.filter(r=>r.employee_id===sel);
+ const tot=rows.reduce((a,r)=>a+Number(r.hours),0),mx=Math.max(1,...rows.map(r=>Number(r.hours)));
+ const e=H.emps.get(sel);
+ const list=rows.map(r=>`<div class="erow" style="--c:${esc(e.color)}"><div class="etop"><b>${weekRange(r.week_start)}</b><span class="eh">${hrs(Number(r.hours)*60)}</span></div><div class="ebar" style="margin-left:0"><i style="width:${Number(r.hours)/mx*100}%"></i></div><div class="edays" style="margin-left:0">${r.days.map(d=>DAYS[d].slice(0,3)).join(', ')} · ${r.shift_count} ${r.shift_count===1?'shift':'shifts'} · v${r.version_no}</div></div>`).join('');
+ return `<div class="pchips">${chips}</div>
+ <div class="stats">${[[rows.length,'weeks worked'],[Math.round(tot*10)/10,'total hours'],[rows.length?Math.round(tot/rows.length*10)/10:0,'avg hours / week'],[rows.reduce((a,r)=>a+r.shift_count,0),'shifts']].map(([v,l])=>`<div class="stat"><b>${v}</b><span>${l}</span></div>`).join('')}</div>
+ <h3 class="gh">Finalized weeks</h3><div class="card pad">${list||'<p class="sub">No finalized weeks for this person yet.</p>'}</div>`;
+}
+
+function csvFor(list){
+ const q=v=>`"${String(v).replace(/"/g,'""')}"`;
+ const out=[['week_start','version','status','day','date','employee','start','end','hours'].join(',')];
+ list.forEach(([w,v])=>(v.shifts||[]).slice().sort((a,b)=>a.day_index-b.day_index||a.start_min-b.start_min).forEach(s=>{
+  const d=parse(w.ws);d.setDate(d.getDate()+s.day_index);
+  out.push([w.ws,v.version_no,v.status,DAYS[s.day_index],iso(d),q(hEmp(s.employee_id)?.name||'Unassigned'),fmt(s.start_min),fmt(s.end_min),Math.round(dur({start:s.start_min,end:s.end_min})/60*100)/100].join(','));
+ }));
+ return out.join('\n');
+}
+function download(name,text){
+ try{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([text],{type:'text/csv'}));a.download=name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},500);toast(`Downloaded ${name}`)}
+ catch(e){copy(text,'CSV',null)}
+}
+
+async function histClick(b){
+ const h=b.dataset.h;
+ if(h==='signin')return openAcct();
+ if(h==='reload')return loadHistory(true);
+ if(h==='week'){hv.week=b.dataset.id;hv.ver=null;renderHist();scrollTo(0,0);return}
+ if(h==='back'){hv.week=null;renderHist();return}
+ if(h==='ver'){hv.ver=b.dataset.id;renderHist();return}
+ if(h==='mprev'||h==='mnext'){const m=hv.month;hv.month=new Date(m.getFullYear(),m.getMonth()+(h==='mnext'?1:-1),1);hv.day=null;renderHist();return}
+ if(h==='day'){hv.day=hv.day===b.dataset.d?null:b.dataset.d;renderHist();return}
+ if(h==='emp'){hv.emp=b.dataset.id;renderHist();return}
+ if(h==='csvAll')return download('scheduledwork-all-weeks.csv',csvFor(H.weeks.map(w=>[w,official(w)]).filter(x=>x[1])));
+ const w=H.weeks.find(x=>x.id===hv.week),v=w&&w.versions.find(x=>x.id===hv.ver);if(!v)return;
+ if(h==='csv')return download(`scheduledwork-${w.ws}-v${v.version_no}.csv`,csvFor([[w,v]]));
+ if(h==='open'){await setWeek(parse(w.ws));setView('sched');return}
+ if(h==='copy'){
+  if(guard())return;
+  commit();
+  const known=new Map([...H.emps.values()].map(e=>[e.id,e]));
+  state.days=DAYS.map(()=>[]);
+  (v.shifts||[]).slice().sort((a,b)=>a.position-b.position).forEach(s=>{
+   const e=known.get(s.employee_id);let cid='';
+   if(e){cid=e.client_id;if(!emp(cid))state.emps.push({id:cid,name:e.name,color:e.color})}
+   state.days[s.day_index].push({id:nid('s'),emp:cid,start:s.start_min,end:s.end_min});
+  });
+  renderAll();toast(`Copied v${v.version_no} into ${weekRange(state.week)}`);setView('sched');return;
+ }
+ if(h==='restore'){
+  const r=await rpc('new_revision',{p_week_start:w.ws,p_from_version:v.id},`Restored v${v.version_no} as a new revision`);
+  if(r){if(w.ws===state.week)await loadWeek();await loadHistory(true)}
+ }
+}
+
+$('#syncBtn').addEventListener('click',()=>openAcct());
+$('#wkbar').addEventListener('click',async e=>{
+ const b=e.target.closest('button[data-w]');if(!b)return;
+ const a=b.dataset.w;
+ if((a==='fin'||a==='discard')&&!b.dataset.armed){const t=b.textContent;b.dataset.armed='1';b.textContent=a==='fin'?'Tap again to lock':'Tap again to discard';setTimeout(()=>{if(b.isConnected){delete b.dataset.armed;b.textContent=t}},3000);return}
+ b.disabled=true;
+ if(a==='fin')await finalizeWeek();else if(a==='rev')await newRevision();else if(a==='discard')await discardRevision();else if(a==='reload'){conflict=false;await refreshFromCloud()}
+ if(b.isConnected)b.disabled=false;
+});
+$('#acct').addEventListener('click',async e=>{
+ if(e.target.id==='acct'||e.target.closest('[data-a=close]'))return closeAcct();
+ const b=e.target.closest('button[data-a]');if(!b)return;
+ const a=b.dataset.a,em=$('#aEmail')?.value.trim(),pw=$('#aPass')?.value||'';
+ const here=location.origin+location.pathname;
+ if(a==='google'){const {error}=await sb.auth.signInWithOAuth({provider:'google',options:{redirectTo:here}});if(error)aErr(friendly(error));return}
+ if(a==='signup'){if(!em||pw.length<8)return aErr('Type an email and a password of at least 8 characters, then tap Create account.');const {data,error}=await sb.auth.signUp({email:em,password:pw,options:{emailRedirectTo:here}});if(error)return aErr(friendly(error));if(!data.session)aErr('Account created. Check your email to confirm it, then sign in.');else closeAcct();return}
+ if(a==='forgot'){if(!em)return aErr('Type your email first.');const {error}=await sb.auth.resetPasswordForEmail(em,{redirectTo:here});aErr(error?friendly(error):'Check your email for a reset link.');return}
+ if(a==='out'){if(dirty)await uploadNow();await sb.auth.signOut();closeAcct();toast('Signed out. A copy stays on this device.');return}
+ if(a==='sync'){closeAcct();if(dirty)await uploadNow();else await refreshFromCloud();return}
+ if(a==='backup'){closeAcct();if(guard())return;let s=null;try{s=JSON.parse(localStorage.getItem(KEY+'-backup'))}catch(err){}if(!valid(s))return toast('No backup on this device');commit();state.emps=s.emps;state.days=s.days;renderAll();toast("Restored this device's pre-sync copy");return}
+ if(a==='migrate'){closeAcct();empUuid=new Map();dirty=true;await uploadNow();if(!dirty){await refreshFromCloud(true);toast('Uploaded to the cloud')}return}
+ if(a==='nomigrate'){closeAcct();try{localStorage.setItem(KEY+'-backup',JSON.stringify(state))}catch(err){}state.emps=[];state.days=DAYS.map(()=>[]);await refreshFromCloud(true);return}
+});
+$('#acct').addEventListener('submit',async e=>{
+ e.preventDefault();aErr('');
+ if(e.target.id==='fSign'){const {error}=await sb.auth.signInWithPassword({email:$('#aEmail').value.trim(),password:$('#aPass').value});if(error)aErr(friendly(error));else closeAcct()}
+ if(e.target.id==='fRecover'){const {error}=await sb.auth.updateUser({password:$('#nPass').value});if(error)aErr(friendly(error));else{closeAcct();toast('Password updated')}}
+});
+document.addEventListener('keydown',e=>{if(e.key==='Escape')closeAcct()});
+$('#hbody').addEventListener('click',e=>{const b=e.target.closest('[data-h]');if(b)histClick(b)});
+$('#hseg').addEventListener('click',e=>{const b=e.target.closest('button[data-t]');if(!b)return;hv.tab=b.dataset.t;hv.week=null;renderHist()});
+
 window.claude?.hot?.snapshot?.(()=>state);
-const start=d=>{state=valid(d)?migrate(d):(load()||sample());renderAll()};
+const start=d=>{state=valid(d)?migrate(d):(load()||sample());renderAll();if(!booted){booted=true;initCloud()}};
 window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??null);
 }
 </script>
