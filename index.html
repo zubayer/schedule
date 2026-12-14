@@ -1229,6 +1229,10 @@ async function startShare(){
  // fetch again whenever they come back to the page, so a newly finalized change shows up
  let last=Date.now();
  document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&Date.now()-last>5000){last=Date.now();load()}});
+ // switch to the new week at midnight between Sunday and Monday, even if the page stays open
+ const atMonday=()=>{const n=new Date(),m=new Date(n.getFullYear(),n.getMonth(),n.getDate()+((8-n.getDay())%7||7),0,0,5);
+  setTimeout(()=>{last=Date.now();load();atMonday()},Math.min(m-n,2**31-1))};
+ atMonday();
 }
 async function renderShare(box,cl){
  const {data,error}=await cl.rpc('get_shared_schedule',{p_token:shareToken});
@@ -1237,12 +1241,12 @@ async function renderShare(box,cl){
  document.title=`${data.name.split(/\s+/)[0]}'s schedule`;
  const thisMon=iso(monday(new Date()));
  const weeks=(data.weeks||[]).map(w=>({...w,ws:String(w.week_start).slice(0,10)}));
- const tag=ws=>ws===thisMon?'<span class="stc draft">This week</span>':ws>thisMon?'<span class="stc">Upcoming</span>':'<span class="stc">Last week</span>';
- const order=[...weeks.filter(w=>w.ws>=thisMon),...weeks.filter(w=>w.ws<thisMon).reverse()];
+ const tag=()=>'<span class="stc draft">This week</span>';
+ const order=weeks.filter(w=>w.ws===thisMon);   // only the current Monday-Sunday week (on the employee's own clock)
  const cards=order.map(w=>`<div class="wkcard">${weekGrid(w.ws,(w.shifts||[]).map(x=>({d:x.day,a:x.start,b:x.start+dur({start:x.start,end:x.end})})),data.color,tag(w.ws))}</div>`).join('');
  box.innerHTML=`<div class="hello" style="--c:${esc(data.color)}"><span class="av" style="background:var(--c)">${esc(initials(data.name))}</span><div><h1>Hi ${esc(data.name.split(/\s+/)[0])}</h1><p class="sub" style="margin:2px 0 0">Your work schedule</p></div></div>
- ${cards||'<div class="wkcard"><p>No schedule has been published for you yet. Check back after your manager finalizes the week.</p></div>'}
- <p class="foot">Only finalized schedules are shown, and this page updates whenever a new one is published.<br>This link is private to you. Please don't share it.</p>`;
+ ${cards||`<div class="wkcard"><b>${weekRange(thisMon)}</b><p class="sub" style="margin:6px 0 0">This week's schedule hasn't been published yet. Check back after your manager finalizes it.</p></div>`}
+ <p class="foot">Shows this week's finalized schedule. It switches to the new week every Monday and updates whenever a change is published.<br>This link is private to you. Please don't share it.</p>`;
 }
 
 function csvFor(list){
