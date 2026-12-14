@@ -1229,6 +1229,10 @@ async function startShare(){
  // fetch again whenever they come back to the page, so a newly finalized change shows up
  let last=Date.now();
  document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&Date.now()-last>5000){last=Date.now();load()}});
+ // switch to the new week at midnight between Sunday and Monday, even if the page stays open
+ const atMonday=()=>{const n=new Date(),m=new Date(n.getFullYear(),n.getMonth(),n.getDate()+((8-n.getDay())%7||7),0,0,5);
+  setTimeout(()=>{last=Date.now();load();atMonday()},Math.min(m-n,2**31-1))};
+ atMonday();
 }
 async function renderShare(box,cl){
  const {data,error}=await cl.rpc('get_shared_schedule',{p_token:shareToken});
