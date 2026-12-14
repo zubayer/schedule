@@ -108,7 +108,8 @@ button.lrow{color:var(--acc)}
 button.lrow.red{color:var(--red)}
 button.lrow:hover{background:var(--fill)}
 .lrow.col{flex-direction:column;align-items:stretch;gap:6px;padding:12px 16px}
-.lrow.col input{height:44px;border:0;border-radius:10px;background:var(--fill);padding:0 12px;font-size:17px}
+.lrow.sub-row{border:0;padding:0;min-height:30px}
+.lrow.col input:not(.sw){height:44px;border:0;border-radius:10px;background:var(--fill);padding:0 12px;font-size:17px}
 .sw{appearance:none;-webkit-appearance:none;width:51px;height:31px;border-radius:16px;background:var(--fill);position:relative;flex:none;cursor:pointer;transition:background .2s;margin:0}
 .sw::before{content:"";position:absolute;top:2px;left:2px;width:27px;height:27px;border-radius:50%;background:#fff;box-shadow:0 2px 4px rgba(0,0,0,.2);transition:transform .2s}
 .sw:checked{background:#34c759}
@@ -360,7 +361,7 @@ body[data-mode=share]>*:not(#share):not(script){display:none!important}
     <label class="lrow" for="o-total">Total hours<input type="checkbox" role="switch" class="sw" id="o-total"></label>
     <label class="lrow" for="o-off">Days off<input type="checkbox" role="switch" class="sw" id="o-off"></label>
     <label class="lrow" for="o-link">Link to their schedule<input type="checkbox" role="switch" class="sw" id="o-link"></label>
-    <label class="lrow col" for="o-note">Closing line<input id="o-note" autocomplete="off" placeholder="Optional"></label>
+    <div class="lrow col"><label class="lrow sub-row" for="o-close">Closing line<input type="checkbox" role="switch" class="sw" id="o-close"></label><input id="o-note" autocomplete="off" placeholder="e.g. Please reply to confirm. Thank you!" aria-label="Closing line text"></div>
    </div>
    <h3 class="gh">Ready to send</h3>
    <div id="cards"></div>
@@ -555,7 +556,7 @@ function msg(e){
   if(o.off&&f.off.length)ex.push(`Days off: ${f.off.join(', ')}`);
   if(ex.length)out.push('',...ex);
  }
- if((o.note||'').trim())out.push('',o.note.trim());
+ if(o.close!==false&&(o.note||'').trim())out.push('',o.note.trim());
  const tok=o.link!==false&&shareLinks.get(e.id);
  if(tok)out.push('',`See your schedule anytime: ${shareURL(tok)}`);
  return out.join('\n');
@@ -566,6 +567,7 @@ function renderCards(){
  ['greet','dates','total','off'].forEach(k=>$('#o-'+k).checked=!!o[k]);
  $('#o-link').checked=o.link!==false;
  if(document.activeElement!==$('#o-note'))$('#o-note').value=o.note||'';
+ $('#o-close').checked=o.close!==false;$('#o-note').hidden=o.close===false;
  if(!state.emps.length){$('#cards').innerHTML='<p class="sub">Add an employee on the Schedule tab to start.</p>';return}
  const un=state.days.flat().filter(s=>!emp(s.emp)).length;
  $('#cards').innerHTML=(un?`<p class="warn">${un} ${un===1?'shift has':'shifts have'} no employee yet and ${un===1?'is':'are'} left out of the messages.</p>`:'')+state.emps.map(e=>{
@@ -717,7 +719,7 @@ $('#wkBtn').addEventListener('click',()=>{const i=$('#wkDate');try{i.showPicker(
 $('#prevWk').addEventListener('click',()=>{const b=base();setWeek(new Date(b.getFullYear(),b.getMonth(),b.getDate()-7))});
 $('#nextWk').addEventListener('click',()=>{const b=base();setWeek(new Date(b.getFullYear(),b.getMonth(),b.getDate()+7))});
 
-['greet','dates','total','off','link'].forEach(k=>$('#o-'+k).addEventListener('change',e=>{if(isLocked()){state.opts[k]=e.target.checked;renderCards();return}commit();state.opts[k]=e.target.checked;renderCards();save()}));
+['greet','dates','total','off','link','close'].forEach(k=>$('#o-'+k).addEventListener('change',e=>{if(isLocked()){state.opts[k]=e.target.checked;renderCards();return}commit();state.opts[k]=e.target.checked;renderCards();save()}));
 $('#o-note').addEventListener('input',e=>{state.opts.note=e.target.value;if(!isLocked())dirty=true;renderCards();save()});
 
 $('#cards').addEventListener('click',async e=>{
@@ -792,7 +794,7 @@ const isLocked=()=>ready()&&!!wk.fin&&!wk.open;
 const guard=()=>{if(!isLocked())return false;toast('This week is finalized. Tap “New revision” to edit.');return true};
 const fmtWhen=ts=>ts?new Date(ts).toLocaleString('en-US',{month:'short',day:'numeric',hour:'numeric',minute:'2-digit'}):'';
 const fmtTime=d=>d.toLocaleTimeString('en-US',{hour:'numeric',minute:'2-digit'});
-const SETTINGS=['greet','dates','total','off','note','link'];
+const SETTINGS=['greet','dates','total','off','note','link','close'];
 const pickOpts=o=>Object.fromEntries(SETTINGS.map(k=>[k,o[k]]));
 const statusLabel={draft:'Draft',finalized:'Finalized',revised:'Revision',archived:'Archived'};
 const weekRange=ws=>{const a=parse(ws),b=new Date(a.getFullYear(),a.getMonth(),a.getDate()+6);return a.getMonth()===b.getMonth()?`${MS(a)} ${a.getDate()} – ${b.getDate()}, ${b.getFullYear()}`:`${MS(a)} ${a.getDate()} – ${MS(b)} ${b.getDate()}, ${b.getFullYear()}`};
