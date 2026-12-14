@@ -269,6 +269,8 @@ body[data-mode=share]>*:not(#share):not(script){display:none!important}
 #share h1{font-size:30px;font-weight:800;letter-spacing:-.02em;margin:0}
 #share .wkcard{background:var(--card);border-radius:16px;padding:16px;margin-bottom:16px}
 #share .wkcard .pwk{border:0;padding:0}
+#share .today-note{padding:12px 16px;font-size:15px;color:var(--mute)}
+#share .today-note b{color:var(--ink)}
 #share .foot{font-size:13px;color:var(--mute);text-align:center;margin-top:20px;line-height:1.5}
 .vrow>span:not(.stc){font-size:14px;color:var(--mute)}
 .vrow.on{background:color-mix(in srgb,var(--acc) 10%,transparent)}
@@ -1231,24 +1233,32 @@ async function startShare(){
  // fetch again whenever they come back to the page, so a newly finalized change shows up
  let last=Date.now();
  document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&Date.now()-last>5000){last=Date.now();load()}});
- // switch to the new week at midnight between Sunday and Monday, even if the page stays open
- const atMonday=()=>{const n=new Date(),m=new Date(n.getFullYear(),n.getMonth(),n.getDate()+((8-n.getDay())%7||7),0,0,5);
-  setTimeout(()=>{last=Date.now();load();atMonday()},Math.min(m-n,2**31-1))};
- atMonday();
+ // re-check just after every midnight, so the Sunday switch happens even if the page stays open
+ const atMidnight=()=>{const n=new Date(),m=new Date(n.getFullYear(),n.getMonth(),n.getDate()+1,0,0,5);
+  setTimeout(()=>{last=Date.now();load();atMidnight()},m-n)};
+ atMidnight();
 }
 async function renderShare(box,cl){
  const {data,error}=await cl.rpc('get_shared_schedule',{p_token:shareToken});
  if(error){if(!box.querySelector('.pwk'))box.innerHTML='<p class="warn">Could not load your schedule. Check your connection and refresh.</p>';return}   // keep what's on screen if a later refresh fails
  if(!data){box.innerHTML='<div class="wkcard"><h1 style="font-size:24px">This link doesn\'t work</h1><p class="sub">It may have been replaced with a new one. Ask your manager for your current link.</p></div>';return}
  document.title=`${data.name.split(/\s+/)[0]}'s schedule`;
- const thisMon=iso(monday(new Date()));
+ // Which week to show (employee's own clock): the Monday-Sunday week they're in,
+ // except on Sunday, when next week takes over as soon as it's finalized.
+ const now=new Date(),thisMon=iso(monday(now)),sunday=now.getDay()===0;
+ const nextMon=iso(new Date(now.getFullYear(),now.getMonth(),now.getDate()+1));
  const weeks=(data.weeks||[]).map(w=>({...w,ws:String(w.week_start).slice(0,10)}));
- const tag=()=>'<span class="stc draft">This week</span>';
- const order=weeks.filter(w=>w.ws===thisMon);   // only the current Monday-Sunday week (on the employee's own clock)
- const cards=order.map(w=>`<div class="wkcard">${weekGrid(w.ws,(w.shifts||[]).map(x=>({d:x.day,a:x.start,b:x.start+dur({start:x.start,end:x.end})})),data.color,tag(w.ws))}</div>`).join('');
+ const cur=weeks.find(w=>w.ws===thisMon),nxt=sunday?weeks.find(w=>w.ws===nextMon):null;
+ const show=nxt||cur,wantWs=sunday?nextMon:thisMon;
+ const tag=ws=>ws===thisMon?'<span class="stc draft">This week</span>':'<span class="stc draft">Starts tomorrow</span>';
+ // still working today (Sunday) on the old week? say so above next week's card
+ const todayShifts=nxt&&cur?(cur.shifts||[]).filter(x=>x.day===6):[];
+ const todayNote=todayShifts.length?`<div class="wkcard today-note"><b>Today (${DAYS[6].slice(0,3)}, ${MS(now)} ${now.getDate()}):</b> you work ${todayShifts.map(x=>`${fmt(x.start)} – ${fmt(x.end)}`).join(', ')}</div>`:'';
+ const order=show?[show]:[];
+ const cards=todayNote+order.map(w=>`<div class="wkcard">${weekGrid(w.ws,(w.shifts||[]).map(x=>({d:x.day,a:x.start,b:x.start+dur({start:x.start,end:x.end})})),data.color,tag(w.ws))}</div>`).join('');
  box.innerHTML=`<div class="hello" style="--c:${esc(data.color)}"><span class="av" style="background:var(--c)">${esc(initials(data.name))}</span><div><h1>Hi ${esc(data.name.split(/\s+/)[0])}</h1><p class="sub" style="margin:2px 0 0">Your work schedule</p></div></div>
- ${cards||`<div class="wkcard"><b>${weekRange(thisMon)}</b><p class="sub" style="margin:6px 0 0">This week's schedule hasn't been published yet. Check back after your manager finalizes it.</p></div>`}
- <p class="foot">Shows this week's finalized schedule. It switches to the new week every Monday and updates whenever a change is published.<br>This link is private to you. Please don't share it.</p>`;
+ ${cards||`<div class="wkcard"><b>${weekRange(wantWs)}</b><p class="sub" style="margin:6px 0 0">${sunday?"Next week's":"This week's"} schedule hasn't been published yet. Check back after your manager finalizes it.</p></div>`}
+ <p class="foot">Shows your finalized schedule for this week. On Sunday it moves to next week once it's published, and it updates whenever a change is published.<br>This link is private to you. Please don't share it.</p>`;
 }
 
 function csvFor(list){
