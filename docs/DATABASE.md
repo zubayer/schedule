@@ -301,7 +301,7 @@ The migration was run on PostgreSQL 16 with a small stand-in for Supabase's `aut
 
 Each employee gets one permanent link like `https://scheduledwork.netlify.app/?s=3f9c1e0a…` (32 random hex characters, 122 random bits, so it can't be guessed). It is added to the end of their message in the Messages tab.
 
-- **What the link shows:** only that person's *finalized* weeks, from last week to five weeks ahead. Drafts, revisions in progress, other people and empty weeks are never shown.
+- **What the link shows:** one calendar week (Monday–Sunday) of that person's *finalized* schedule: the week containing today, except on Sunday, when it shows next week as soon as next week is finalized. Drafts, revisions in progress, other people and empty weeks are never shown. (The database sends last week to five weeks ahead; the page picks the one week. The full rule is in [CLAUDE.md](../CLAUDE.md).)
 - **How it's protected:** guests have no access to any table. They can call one function, `get_shared_schedule(code)`, which returns nothing unless the code matches a link that is still on. Supabase's Security Advisor lists this function as "callable without signing in"; that is intended.
 - **If a link leaks:** tap **New link** under that person's message. The old link stops working at once; send them the new one.
 - **Table:** `share_links (employee_id, token, created_at, revoked_at)`. Admins can read their own links; links are created and turned off only by `ensure_share_links()` and `reset_share_link(client_id)`.
